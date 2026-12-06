@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="大学物理虚拟仿真实验：角动量守恒。可交互、可对话、可评估的单文件 H5，离线可用。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23fff'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='6.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cellipse cx='16' cy='16' rx='6.5' ry='11' fill='none' stroke='%23a5b4fc' stroke-width='2.2'/%3E%3C/svg%3E">
+<title>角动量守恒虚拟实验室 · SpinLab</title>
+<style>
+:root{
+  --bg:#eef1f6;--card:#fff;--line:#dde3ea;--text:#1f2937;--muted:#64748b;
+  --pri:#4f46e5;--pri-soft:#eef2ff;
+  --ok:#059669;--ok-soft:#ecfdf5;--warn:#d97706;--warn-soft:#fffbeb;--bad:#dc2626;--bad-soft:#fef2f2;
+  --cw:#ea580c;--cl:#0d9488;--ce:#7c3aed;
+  --r:12px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+h3{font-size:15px;margin:12px 0 6px}
+h4{font-size:14px;margin:12px 0 6px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.5}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:14px;line-height:1.6}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.row-between h3{margin:0}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini{font-size:12.5px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.mini.danger{color:var(--bad)}
+.mini:disabled{opacity:.45;cursor:not-allowed}
+
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;padding-top:env(safe-area-inset-top);height:calc(46px + env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;min-width:0}
+.brand .logo{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;font-size:15px}
+.brand span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .ver{font-size:11px;color:var(--muted);font-weight:400}
+.top-actions{display:flex;gap:6px}
+.top-actions button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 10px;font-size:13px;font-weight:600}
+
+.main{flex:1;min-height:0;display:flex;flex-direction:column}
+.left{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px}
+.right{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--line);background:#fff}
+
+.stage-wrap{flex:none;position:relative;border-radius:var(--r);overflow:hidden;background:#dde6ee;box-shadow:var(--sh)}
+#stage{display:block;width:100%}
+.hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;align-items:center;pointer-events:none;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.88);color:var(--text);box-shadow:var(--sh)}
+.chip.run{background:var(--pri);color:#fff}
+.speed{position:absolute;right:8px;top:8px;display:flex;background:rgba(255,255,255,.88);border-radius:999px;padding:2px;box-shadow:var(--sh)}
+.speed button{border:0;background:none;font-size:12px;padding:3px 9px;border-radius:999px;color:var(--muted)}
+.speed button.on{background:var(--pri);color:#fff;font-weight:700}
+
+.readouts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ro{background:#fff;border-radius:10px;padding:5px 7px;box-shadow:var(--sh);min-width:0}
+.ro label{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ro b{font-size:15px;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.ro i{font-style:normal;font-size:10px;color:var(--muted);margin-left:2px}
+.ro .sub{display:block;font-size:10px;line-height:1.2;height:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.ro.gate.ok .sub{color:var(--ok)}
+.ro.gate b{color:#b91c1c}
+.ro.gate.ok b{color:var(--ok)}
+.ro.gate.wait b{color:var(--warn)}
+
+.controls{background:#fff;border-radius:var(--r);padding:10px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:#f1f3f7;border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--pri);font-weight:700;box-shadow:var(--sh)}
+.btn-row{display:grid;grid-template-columns:1.25fr 1.2fr 1fr .9fr;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font-weight:600;font-size:14px;transition:transform .05s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.record{color:var(--bad);border-color:#fecaca}
+.btn.hold{border-color:#fcd34d;background:var(--warn-soft);touch-action:none;user-select:none;-webkit-user-select:none}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row label{font-size:13px;font-weight:600;white-space:nowrap}
+.slider-row output{font-size:13px;font-variant-numeric:tabular-nums;width:60px;text-align:right;white-space:nowrap}
+input[type=range]{flex:1;min-width:0;accent-color:var(--pri)}
+
+details.params{border:1px solid var(--line);border-radius:10px;padding:0 10px}
+details.params summary{cursor:pointer;font-weight:600;font-size:13px;padding:8px 0;color:var(--muted);list-style:none}
+details.params summary::-webkit-details-marker{display:none}
+details.params summary::before{content:'▸ '}
+details.params[open] summary::before{content:'▾ '}
+details.params summary:hover{color:var(--pri)}
+details.params summary .note{display:inline;margin-left:6px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:2px 0 10px}
+.pitem{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);min-width:0}
+.pitem select,.pitem input{font:inherit;font-size:14px;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;width:100%;min-width:0}
+.pitem select:disabled{background:#f1f5f9;color:var(--muted)}
+
+.tabs{flex:none;display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+.panels{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0;overflow:auto;padding:12px}
+.panel.on{display:block}
+#tab-ai.on{display:flex;flex-direction:column;padding:0;overflow:hidden}
+
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fig{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.fig figcaption{font-size:12px;color:var(--muted);margin-bottom:2px}
+.fig figcaption span{color:var(--cw)}
+.fig canvas{display:block;width:100%}
+.twrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th{background:#f8fafc;color:var(--muted);font-weight:600;position:sticky;top:0}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr.bad td{color:var(--bad);background:var(--bad-soft)}
+.tbl tr.ai td{color:var(--muted)}
+.tbl .del{border:0;background:none;color:var(--muted);padding:0 4px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fff}
+.card h4{margin:0 0 6px}
+.card .res{font-size:13.5px;line-height:1.65}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;margin-right:4px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+
+.task{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fff}
+.task.cur{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-soft)}
+.task .hd{display:flex;align-items:center;gap:8px;font-weight:700}
+.task .num{flex:none;width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:var(--muted);display:grid;place-items:center;font-size:12px}
+.task.done .num{background:var(--ok);color:#fff}
+.task .body{font-size:13.5px;margin-top:6px;line-height:1.6}
+.next-hint{background:var(--pri-soft);border-radius:10px;padding:9px 11px;font-size:13.5px;margin-bottom:10px;line-height:1.55}
+.next-hint b{color:var(--pri)}
+
+.q{margin-bottom:12px}
+.q .qt{font-weight:600;font-size:14px;margin-bottom:6px}
+.q .opts label{display:block;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin:4px 0;font-size:14px;cursor:pointer}
+.q .opts label.sel{border-color:var(--pri);background:var(--pri-soft)}
+.q .opts label.right{border-color:var(--ok);background:var(--ok-soft)}
+.q .opts label.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.q .opts input{margin-right:6px}
+.q .why{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;min-height:56px}
+
+.chat{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.chat > :first-child{margin-top:auto}             /* 消息不满一屏时靠底对齐 */
+.msg{max-width:90%;padding:8px 11px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.bot{align-self:flex-start;background:#f1f5f9;border-bottom-left-radius:4px}
+.msg.bot.llm{background:var(--ok-soft)}
+.msg.user{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+.msg .who{font-size:11px;color:var(--muted);margin-bottom:2px}
+.msg.user .who{color:#c7d2fe}
+.tbl-mini{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0;font-variant-numeric:tabular-nums}
+.tbl-mini th,.tbl-mini td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:right}
+.chips{flex:none;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:0 10px 8px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--pri)}
+.chatbar{flex:none;display:flex;gap:6px;padding:8px;border-top:1px solid var(--line);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.chatbar input{flex:1;min-width:0;font:inherit;border:1px solid var(--line);border-radius:999px;padding:9px 14px}
+.chatbar input:focus{outline:2px solid var(--pri-soft);border-color:var(--pri)}
+.chatbar button{border:0;border-radius:999px;width:40px;height:40px;flex:none;background:var(--pri);color:#fff;font-weight:700}
+.chatbar button.voice{background:#fff;border:1px solid var(--line);font-size:17px}
+.typing{font-size:12.5px;color:var(--muted);padding:0 12px 6px;display:none}
+.typing.on{display:block}
+
+.rep h3{margin:14px 0 6px;border-left:3px solid var(--pri);padding-left:8px}
+.rep p,.rep li{font-size:14px;line-height:1.7}
+.dim{margin:6px 0}
+.dim .row{display:flex;justify-content:space-between;font-size:13.5px}
+.bar{height:6px;background:#eef2f7;border-radius:3px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:3px}
+.rep ul{padding-left:20px;margin:4px 0}
+
+#toasts{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:50;pointer-events:none;width:min(92vw,420px)}
+.toast{background:#111827;color:#fff;padding:8px 14px;border-radius:10px;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:tin .2s ease-out}
+.toast.ok{background:#065f46}
+.toast.warn{background:#92400e}
+.toast.bad{background:#991b1b}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+dialog{border:0;border-radius:14px;padding:0;width:min(92vw,460px);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--text)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.dlg-h .x{border:0;background:none;font-size:16px;color:var(--muted)}
+.dlg-b{padding:4px 16px 16px;max-height:68vh;overflow:auto}
+.switch{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0}
+.switch input{width:16px;height:16px;accent-color:var(--pri)}
+.steps{padding-left:20px;font-size:13.5px;line-height:1.7;margin:6px 0}
+.glive{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+
+#printArea{display:none}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  .app,#toasts,dialog{display:none!important}
+  #printArea{display:block;color:#000;font-size:12pt}
+  #printArea h1{font-size:18pt}
+  #printArea .bar{border:1px solid #999}
+  #printArea .bar i{background:#555;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+@media (min-width:960px){
+  .main{flex-direction:row;align-items:stretch}
+  .left{width:480px;overflow:auto;border-right:1px solid var(--line)}
+  .panel{padding:16px}
+  .brand .ver{display:inline}
+}
+@media (max-width:959px){
+  .brand .ver{display:none}
+  .main{overflow-y:auto}                 /* 手机：主区域上下滚动，下面板保持可用高度 */
+  .right{flex:none;height:390px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo">⟳</span><span class="t">角动量守恒虚拟实验室</span><span class="ver">v1.0</span></div>
+    <div class="top-actions">
+      <button id="btnReport">评估报告</button>
+      <button id="btnSettings" aria-label="设置">⚙</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="left">
+      <div class="stage-wrap">
+        <canvas id="stage"></canvas>
+        <div class="hud"><span id="hudMode" class="chip">待机</span><span id="hudTask" class="chip"></span></div>
+        <div class="speed" id="speed">
+          <button data-s="0.25" title="慢动作">0.25×</button>
+          <button data-s="1" class="on">1×</button>
+          <button data-s="4" title="快进">4×</button>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro"><label>ω 角速度</label><b id="roOmega">0.000</b><span class="sub">rad/s</span></div>
+        <div class="ro gate"><label>T 周期 (s)</label><b id="roT">——</b><span class="sub" id="roTState"></span></div>
+        <div class="ro"><label>L 角动量</label><b id="roL">0.000</b><span class="sub">kg·m²/s</span></div>
+        <div class="ro"><label>E<sub>k</sub> 动能</label><b id="roKE">0.00</b><span class="sub">J</span></div>
+        <div class="ro"><label>I 转动惯量</label><b id="roI">0.000</b><span class="sub">kg·m²</span></div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" id="taskSeg">
+          <button data-task="arm" class="on">① 收臂实验</button>
+          <button data-task="ring">② 落环实验</button>
+          <button data-task="friction">③ 摩擦探究</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnStart" class="btn primary">▶ 启动</button>
+          <button id="btnRecord" class="btn record">● 记录</button>
+          <button id="btnDrop" class="btn">↓ 落环</button>
+          <button id="btnBrake" class="btn">■ 制动</button>
+        </div>
+        <div class="slider-row">
+          <label for="slR">哑铃半径 r</label>
+          <input type="range" id="slR" min="0.22" max="0.72" step="0.005" value="0.55">
+          <output id="outR" for="slR">0.550 m</output>
+        </div>
+        <details class="params" id="params">
+          <summary>实验参数<span class="note" id="pSummary"></span></summary>
+          <div class="pgrid">
+            <label class="pitem">哑铃质量 m（每只）
+              <select id="pM"><option value="0">0 kg</option><option value="1">1 kg</option><option value="2" selected>2 kg</option><option value="3">3 kg</option><option value="4">4 kg</option><option value="5">5 kg</option></select></label>
+            <label class="pitem">电机预设角速度 ω₀
+              <select id="pW0"><option value="0.5">0.5 rad/s</option><option value="1">1.0 rad/s</option><option value="1.5" selected>1.5 rad/s</option><option value="2">2.0 rad/s</option><option value="2.5">2.5 rad/s</option><option value="3">3.0 rad/s</option></select></label>
+            <label class="pitem">轴承摩擦力矩 τ
+              <select id="pF"><option value="0" selected>0（理想轴承）</option><option value="0.03">0.03 N·m（普通）</option><option value="0.08">0.08 N·m（磨损）</option></select></label>
+            <label class="pitem">实验者
+              <select id="pPerson"><option value="1" selected>在台上</option><option value="0">不在台上</option></select></label>
+            <label class="pitem">落环质量 M
+              <select id="pRM"><option value="4">4 kg</option><option value="8" selected>8 kg</option><option value="12">12 kg</option></select></label>
+            <label class="pitem">落环偏距 d
+              <select id="pRD"><option value="0" selected>0 m（对心）</option><option value="0.05">0.05 m</option><option value="0.1">0.10 m</option></select></label>
+          </div>
+          <p class="note">圆环：内半径 0.30 m、外半径 0.40 m，转动惯量 I = ½M(R₁²+R₂²) = <span id="pIring"></span>；偏心落下时再叠加 Md²（平行轴定理）。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="right">
+      <nav class="tabs" id="tabsNav">
+        <button data-tab="data" class="on">数据图表</button>
+        <button data-tab="tasks">任务</button>
+        <button data-tab="ai">AI 助手</button>
+        <button data-tab="sensor">传感器</button>
+        <button data-tab="report">评估</button>
+      </nav>
+      <div class="panels">
+        <div id="tab-data" class="panel on">
+          <div class="charts">
+            <figure class="fig"><figcaption>角速度 ω – t（rad/s）</figcaption><canvas id="cvW"></canvas></figure>
+            <figure class="fig"><figcaption>角动量 L – t（kg·m²/s）</figcaption><canvas id="cvL"></canvas></figure>
+          </div>
+          <div class="row-between" style="margin-top:10px">
+            <h3>数据表<small id="tblCount" class="note" style="margin-left:6px"></small></h3>
+            <div class="row-actions"><button class="mini" id="btnCsv">导出 CSV</button><button class="mini danger" id="btnClearRows">清空本表</button></div>
+          </div>
+          <div class="twrap"><table class="tbl"><thead id="thData"></thead><tbody id="tbData"></tbody></table></div>
+          <div id="analysis"></div>
+        </div>
+
+        <div id="tab-tasks" class="panel">
+          <h3>实验前预测</h3>
+          <p class="note">先凭直觉作答，做完实验后再回来对照。预测不准不扣分，如实作答即可。</p>
+          <div id="predBox"></div>
+          <div id="predResult"></div>
+          <div class="next-hint" id="nextHint"></div>
+          <div id="taskList"></div>
+          <h3>概念检测</h3>
+          <div id="quizBox"></div>
+        </div>
+
+        <div id="tab-ai" class="panel">
+          <div class="chat" id="chat"></div>
+          <div class="chips" id="chips"></div>
+          <div class="typing" id="typing">AI 正在思考…</div>
+          <div class="chatbar">
+            <button class="voice" id="btnVoice" hidden aria-label="语音提问">🎤</button>
+            <input id="chatIn" type="text" placeholder="提问，或让我操作实验台…" autocomplete="off" enterkeyhint="send">
+            <button id="btnSend" aria-label="发送">↑</button>
+          </div>
+        </div>
+
+        <div id="tab-sensor" class="panel">
+          <h3>真实传感器实验：手机陀螺仪</h3>
+          <p class="note">坐在可旋转的转椅上，把手机抱在胸前。收臂时你的转速会变快——陀螺仪可以实测到这一变化。</p>
+          <ol class="steps">
+            <li>点击「授权传感器」并「校零」（保持静止约 2 秒）。</li>
+            <li>「开始记录」，请同学帮你转起来，或自己蹬地起转。</li>
+            <li>转动平稳后<b>按住「收臂」</b>把手臂收紧，松开即伸臂。</li>
+          </ol>
+          <div class="pgrid">
+            <label class="pitem">体质量 M（kg）<input id="gM" type="number" value="65" min="30" max="150" step="1"></label>
+            <label class="pitem">哑铃质量（kg/只）<input id="gD" type="number" value="0" min="0" max="10" step="0.5"></label>
+            <label class="pitem">伸臂时手臂半径 r₁（m）<input id="gR1" type="number" value="0.40" min="0.1" max="0.8" step="0.01"></label>
+            <label class="pitem">收臂时手臂半径 r₂（m）<input id="gR2" type="number" value="0.12" min="0.05" max="0.6" step="0.01"></label>
+          </div>
+          <div class="row-actions">
+            <button class="btn" id="btnGyroPerm">① 授权传感器</button>
+            <button class="btn" id="btnGyroZero">② 校零</button>
+            <button class="btn primary" id="btnGyroStart">③ 开始记录</button>
+            <button class="btn hold" id="btnGyroArm" disabled>按住 = 收臂</button>
+          </div>
+          <div class="glive readouts" style="grid-template-columns:repeat(3,1fr)">
+            <div class="ro"><label>ω 实测</label><b id="gOmega">—</b><i>rad/s</i></div>
+            <div class="ro"><label>手臂</label><b id="gArm">伸臂</b></div>
+            <div class="ro"><label>L 估算</label><b id="gL">—</b><i>kg·m²/s</i></div>
+          </div>
+          <figure class="fig"><figcaption>手机陀螺仪实测角速度 ω – t（rad/s）<span id="gState" class="note"></span></figcaption><canvas id="cvGyro"></canvas></figure>
+          <div id="gyroStats"></div>
+          <div class="row-actions" style="margin-top:8px">
+            <button class="mini" id="btnGyroExport">导出记录</button>
+            <button class="mini" id="btnGyroImport">导入记录</button>
+            <button class="mini danger" id="btnGyroClear">清空</button>
+            <input type="file" id="fileGyro" hidden accept=".json,application/json">
+          </div>
+          <p class="note" id="gyroNote">说明：ω 来自手机陀螺仪的实测；L 是用人体模型估算的转动惯量乘以 ω 得到的估计值，转椅轴承摩擦会使 L 逐渐减小。</p>
+        </div>
+
+        <div id="tab-report" class="panel">
+          <div id="reportBody"><div class="empty">完成实验、分析和概念检测后，<br>点击下方按钮生成 AI 诊断报告。</div></div>
+          <div class="row-actions">
+            <button class="btn primary" id="btnGenReport">生成评估报告</button>
+            <button class="mini" id="btnRepTxt" disabled>导出 TXT</button>
+            <button class="mini" id="btnRepPrint" disabled>打印 / PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toasts"></div>
+
+<dialog id="dlgSettings">
+  <div class="dlg-h">设置<button class="x" id="btnCloseSet" aria-label="关闭">✕</button></div>
+  <div class="dlg-b">
+    <h4>AI 反馈等级</h4>
+    <div class="seg" id="segLevel">
+      <button data-v="hint">提示</button>
+      <button data-v="guide" class="on">引导</button>
+      <button data-v="explain">讲解</button>
+    </div>
+    <p class="note">提示：只指出现象，让你自己找原因；引导：告诉你该查什么、怎么验证；讲解：直接给出完整解释。</p>
+    <label class="switch"><input type="checkbox" id="setProactive" checked>AI 主动提示（在关键时刻给建议）</label>
+    <h4>大模型接口（可选）</h4>
+    <p class="note">接入 OpenAI 兼容接口后，开放式问题交给大模型回答；未配置或连接失败时自动使用本地知识库。配置只保存在本机浏览器中，使用云端接口会把实验状态发送给服务商。</p>
+    <div class="pgrid">
+      <label class="pitem">接口地址 Base URL<input id="setUrl" type="url" placeholder="http://localhost:1234/v1"></label>
+      <label class="pitem">模型名<input id="setModel" type="text" placeholder="qwen2.5:1.5b"></label>
+    </div>
+    <label class="pitem">API Key（本地服务可留空）<input id="setKey" type="password" autocomplete="off" placeholder="sk-…"></label>
+    <label class="switch"><input type="checkbox" id="setLlm">启用大模型</label>
+    <div class="row-actions"><button class="mini" id="btnLlmTest">测试连接</button><span id="llmStatus" class="note"></span></div>
+    <h4>数据</h4>
+    <div class="row-actions">
+      <button class="mini" id="btnExport">导出全部数据</button>
+      <button class="mini" id="btnImport">导入数据</button>
+      <button class="mini danger" id="btnWipe">清空全部记录</button>
+      <input type="file" id="fileImport" hidden accept=".json,application/json">
+    </div>
+    <h4>关于</h4>
+    <p class="note">角动量守恒虚拟实验室 v1.0 · 单文件 H5，离线可用。物理引擎、光电门计时器与 AI 助手均在浏览器本地运行。</p>
+  </div>
+</dialog>
+
+<div id="printArea"></div>
+
+<script id="mod-util">
+/* ========== 通用工具 ========== */
+const U = {
+  $: (sel, root) => (root || document).querySelector(sel),
+  $$: (sel, root) => Array.from((root || document).querySelectorAll(sel)),
+  clamp: (v, a, b) => Math.min(b, Math.max(a, v)),
+  mean: a => a.reduce((s, v) => s + v, 0) / (a.length || 1),
+  stdev(a) {
+    if (a.length < 2) return 0;
+    const m = U.mean(a);
+    return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1));
+  },
+  fmt: (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—'),
+  /** 最小二乘线性拟合 y = kx + b，返回 k、b、R² */
+  linreg(pts) {
+    const n = pts.length;
+    if (n < 2) return null;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (const [x, y] of pts) { sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    const d = n * sxx - sx * sx;
+    if (Math.abs(d) < 1e-12) return null;
+    const k = (n * sxy - sx * sy) / d, b = (sy - k * sx) / n, my = sy / n;
+    let sse = 0, sst = 0;
+    for (const [x, y] of pts) { const e = y - (k * x + b); sse += e * e; sst += (y - my) ** 2; }
+    return { k, b, r2: sst > 0 ? 1 - sse / sst : 1, n };
+  },
+  /** 在 [min,max] 内取不超过 n+1 个"整齐"的刻度值 */
+  ticks(min, max, n = 4) {
+    if (!(max > min)) max = min + 1;
+    const span = max - min, mag = Math.pow(10, Math.floor(Math.log10(span / n)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+    const out = [];
+    for (let i = Math.ceil(min / step - 1e-9); i * step <= max + 1e-9; i++) out.push(+(i * step).toPrecision(10));
+    return out;
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  on(el, ev, fn, o) { el.addEventListener(ev, fn, o); return () => el.removeEventListener(ev, fn, o); },
+  download(name, text, mime = 'text/plain') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  toast(msg, type = 'info', ms = 2600) {
+    const box = U.$('#toasts'), el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();   // 最多同时显示 3 条
+    setTimeout(() => el.remove(), ms);
+  },
+  load(key, def) {
+    try { const v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); } catch (e) { return def; }
+  },
+  save(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 存储不可用时忽略 */ }
+  },
+  /** 运行期错误收集（由应用层在启动时挂接），便于调试与测试时排查 */
+  errors: [],
+};
+</script>
+
+<script id="mod-physics">
+/* ========== 物理引擎与仪器模型 ==========
+ * 纯计算模块，不访问 DOM，可在 Node 中直接做单元测试（test/run.mjs）。
+ * 坐标系：x-y 为水平面，z 轴竖直向上；俯视逆时针为角速度正方向。
+ *
+ * 核心思路：自由转动时以角动量 L 为状态量，按角动量定理 dL = M·dt 推进，
+ * 再由 ω = L / I 得到角速度。所以"收臂后转得更快"是守恒律算出来的结果，
+ * 而不是另外编写的动画规则。能量则按 E_k = L²/2I 逐项记账（人做功 W、轴承摩擦 E_fric、落环打滑 E_slip）。
+ *
+ * 模型假设：
+ *  1. 哑铃视为质点，I(r) = I₀ + 2mr²；手臂自身质量并入固有部分 I₀；
+ *  2. 哑铃沿径向准静态移动，径向动能忽略；
+ *  3. 轴承摩擦为恒定力矩（角速度线性衰减）；
+ *  4. 落环触台后与台面之间为恒定的滑动摩擦力矩，直到二者同步。
+ */
+const Physics = (() => {
+  const TAU = Math.PI * 2, G = 9.8;
+  const H = 1 / 480;             // 数值积分的最大子步长 s
+  const TAU_C = 6.0;             // 落环与台面间的滑动摩擦力矩 N·m
+  const BRAKE_T = 6.0;           // 制动力矩 N·m
+  const DRIVE_T = 1.6;           // 电机驱动时长 s
+  const ARM_VMAX = 1.5;          // 哑铃径向移动的最大速度 m/s
+  const RING_Z0 = 0.5;           // 圆环释放前离台面的高度 m
+  const RING_H = 0.04;           // 圆环厚度 m
+  const T_RES = 1e-4;            // 光电门计时器分辨率 s（0.1 ms）
+  const GATE_PHI = -0.9;         // 光电门方位角 rad（右前方）
+  const FLAG_W = TAU * 2 / 180;  // 挡光片角宽度 rad
+  const OMEGA_MIN = 0.3;         // 低于该角速度认为周期过长、读数不可靠 rad/s
+  const LOCKED = ['m', 'person', 'ringM', 'ringD', 'friction'];      // 仅在转台静止、圆环未释放时可改
+  const LIMIT = { m: [0, 5], omega0: [0.3, 3], friction: [0, 0.2], ringM: [1, 20], ringD: [0, 0.1] };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /** 仪器默认参数（SI 单位） */
+  const DEF = {
+    tableR: 0.60,      // 转台半径
+    I_table: 0.70,     // 转台绕竖直轴的转动惯量（标定值）
+    I_body: 1.30,      // 实验者（不含手臂与哑铃）的转动惯量
+    person: 1,         // 实验者是否在台上
+    m: 2.0,            // 每只哑铃的质量
+    r: 0.55,           // 哑铃到转轴的距离
+    rMin: 0.22, rMax: 0.72,
+    omega0: 1.50,      // 电机预设角速度
+    friction: 0,       // 轴承摩擦力矩
+    ringM: 8.0, ringR1: 0.30, ringR2: 0.40, ringD: 0,   // 落环：质量、内外半径、偏距
+  };
+
+  /* ---------- 转动惯量与能量 ---------- */
+  const I0 = p => (p.person ? p.I_table + p.I_body : p.I_table);          // 固有部分：转台 + 人体
+  const Iarms = (p, r) => 2 * p.m * r * r;                                // 一对哑铃
+  const Iring = p => 0.5 * p.ringM * (p.ringR1 * p.ringR1 + p.ringR2 * p.ringR2);
+  const IringEff = p => Iring(p) + p.ringM * p.ringD * p.ringD;           // 偏心时用平行轴定理
+  const ringOn = s => s.ring.st === 'coupled';
+  const Ibase = s => I0(s.p) + Iarms(s.p, s.r);                           // 不含圆环
+  const inertia = s => Ibase(s) + (ringOn(s) ? IringEff(s.p) : 0);
+
+  function KE(s) {
+    if (s.ring.st === 'slipping') return 0.5 * Ibase(s) * s.omega ** 2 + 0.5 * IringEff(s.p) * s.ring.omega ** 2;
+    return s.L * s.omega / 2;      // L²/2I
+  }
+
+  function ev(s, type, d) {
+    s.ev.push(Object.assign({ t: s.t, type }, d || {}));
+    if (s.ev.length > 300) s.ev.splice(0, s.ev.length - 300);
+  }
+
+  /* ---------- 仿真对象 ---------- */
+  function create(over) {
+    const p = Object.assign({}, DEF, over || {});
+    return {
+      p, t: 0, theta: 0,
+      L: 0, omega: 0,            // 角动量（状态量）、角速度
+      r: p.r, rT: p.r,           // 哑铃半径及其目标值
+      mode: 'free',              // free 自由转动 | drive 电机驱动 | brake 制动
+      drive: { t: 0, from: 0 },
+      ring: { st: 'loaded', z: RING_Z0, vz: 0, omega: 0, aLab: 0, aT: 0 },   // loaded|falling|slipping|coupled
+      holder: 0,                 // 托架翻下的进度 0→1
+      W: 0, Efric: 0, Eslip: 0, KE0: 0,   // 能量账目：人做功、轴承耗散、落环打滑耗散、动能基准
+      slipT: 0, moving: false, still: 0, lastChange: -1e9,
+      gate: { n: 0, lastIn: null, T: null, blocked: false, led: 0, clean: false, drift: 1, revW: 0, rev: 0 },
+      flags: { arm: false, ring: false, drive: false },   // 本圈是否受到扰动
+      ev: [],
+    };
+  }
+
+  function reset(s) {
+    Object.assign(s, { t: 0, theta: 0, L: 0, omega: 0, mode: 'free', W: 0, Efric: 0, Eslip: 0, KE0: 0, slipT: 0, moving: false, still: 0, lastChange: -1e9, holder: 0 });
+    s.rT = s.r;
+    s.ring = { st: 'loaded', z: RING_Z0, vz: 0, omega: 0, aLab: 0, aT: 0 };
+    s.gate = { n: 0, lastIn: null, T: null, blocked: false, led: 0, clean: false, drift: 1, revW: 0, rev: 0 };
+    s.flags = { arm: false, ring: false, drive: false };
+    ev(s, 'reset');
+    return s;
+  }
+
+  /* ---------- 操作 ---------- */
+  /** 电机经离合器把转台带到预设角速度，随后自动脱开 */
+  function start(s) {
+    if (s.mode === 'drive' || s.ring.st === 'falling' || s.ring.st === 'slipping') return false;
+    if (s.omega < 1e-6 && s.ring.st !== 'loaded') reset(s);   // 静止状态下再启动：装回圆环
+    s.mode = 'drive'; s.drive.t = 0; s.drive.from = s.omega; s.moving = false;
+    ev(s, 'drive', { from: s.omega, omega0: s.p.omega0 });
+    return true;
+  }
+
+  function brake(s) {
+    if (s.mode === 'drive' || (s.omega === 0 && s.ring.st !== 'slipping')) return false;
+    if (s.ring.st === 'slipping') coupleNow(s);                 // 制动时环与台迅速同步
+    s.mode = 'brake'; s.moving = false;
+    ev(s, 'brake');
+    return true;
+  }
+
+  function dropRing(s) {
+    if (s.ring.st !== 'loaded' || s.mode !== 'free') return false;
+    s.ring.st = 'falling'; s.ring.vz = 0; s.holder = 1e-6;
+    s.flags.ring = true; s.lastChange = s.t;
+    ev(s, 'drop', { omega: s.omega, r: s.r });
+    return true;
+  }
+
+  /** 设定哑铃半径的目标值；电机驱动期间臂长锁定 */
+  function setArm(s, r) {
+    if (s.mode === 'drive') return false;
+    s.rT = clamp(r, s.p.rMin, s.p.rMax);
+    return true;
+  }
+
+  function setParam(s, k, v) {
+    if (!['m', 'omega0', 'friction', 'ringM', 'ringD', 'person'].includes(k)) return false;
+    v = Number(v);
+    if (!Number.isFinite(v)) return false;
+    if (k === 'person') v = v ? 1 : 0; else if (LIMIT[k]) v = clamp(v, LIMIT[k][0], LIMIT[k][1]);
+    if (LOCKED.includes(k) && (s.omega > 1e-6 || s.ring.st !== 'loaded')) return false;
+    if (s.p[k] === v) return true;
+    const from = s.p[k];
+    s.p[k] = v;
+    if (k === 'person' && !v) s.p.m = 0;       // 人下台后哑铃随之拿走
+    ev(s, 'param', { k, from, to: v });
+    return true;
+  }
+
+  /* ---------- 数值积分 ---------- */
+  function step(s, dt) {
+    if (!(dt > 0)) return;
+    const n = Math.max(1, Math.ceil(dt / H)), h = dt / n;
+    for (let i = 0; i < n; i++) sub(s, h);
+  }
+
+  function coupleNow(s) {
+    const I = Ibase(s), Ir = IringEff(s.p);
+    const Lc = I * s.omega + Ir * s.ring.omega;
+    s.Eslip += KE(s) - Lc * Lc / (2 * (I + Ir));
+    s.L = Lc; s.omega = s.ring.omega = Lc / (I + Ir);
+    s.ring.st = 'coupled'; s.ring.aT = s.ring.aLab - s.theta;
+    ev(s, 'couple', { omega: s.omega, w0: s.ring.w0 || 0, L: Lc, Eslip: s.Eslip, slipT: s.slipT });
+  }
+
+  function sub(s, h) {
+    const p = s.p, th0 = s.theta, w0 = s.omega;
+    let I = Ibase(s);
+    const Ir = IringEff(p), coupled = ringOn(s);
+
+    if (s.ring.st === 'falling') {                // 圆环自由下落
+      s.ring.vz -= G * h;
+      s.ring.z += s.ring.vz * h;
+      if (s.ring.z <= 0) {
+        s.ring.z = 0; s.ring.st = 'slipping'; s.ring.omega = 0; s.ring.aLab = s.theta; s.ring.w0 = s.omega; s.slipT = 0;
+        ev(s, 'land', { omega: s.omega, r: s.r });
+      }
+    }
+    if (s.holder > 0 && s.holder < 1) s.holder = Math.min(1, s.holder + h / 0.15);
+
+    if (s.ring.st === 'slipping') {
+      // 环与台面打滑：滑动摩擦力矩是内力矩，不改变总角动量，只把动能变成热
+      const slip = s.omega - s.ring.omega, tc = slip > 0 ? TAU_C : slip < 0 ? -TAU_C : 0;
+      let wt = s.omega + (-p.friction * Math.sign(s.omega) - tc) / I * h;
+      let wr = s.ring.omega + tc / Ir * h;
+      if (s.omega >= 0 && wt < 0) wt = 0;
+      s.Efric += p.friction * Math.abs(s.omega + wt) / 2 * h;       // 梯形积分 ∫τω dt
+      s.Eslip += Math.abs(tc) * (slip + wt - wr) / 2 * h;           // 滑差线性减小，梯形法精确
+      s.slipT += h;
+      if (wt === wr || Math.sign(wt - wr) !== Math.sign(slip)) {
+        const Lc = I * wt + Ir * wr;              // 同步瞬间的总角动量
+        s.Eslip += 0.5 * I * wt * wt + 0.5 * Ir * wr * wr - Lc * Lc / (2 * (I + Ir));
+        s.L = Lc; s.omega = s.ring.omega = Lc / (I + Ir);
+        s.ring.st = 'coupled'; s.ring.aT = s.ring.aLab - s.theta;
+        ev(s, 'couple', { omega: s.omega, w0: s.ring.w0 || 0, L: Lc, Eslip: s.Eslip, slipT: s.slipT });
+      } else { s.omega = wt; s.ring.omega = wr; s.L = I * wt + Ir * wr; }
+      s.theta += (w0 + s.omega) / 2 * h;
+
+    } else if (s.mode === 'drive') {              // 电机驱动：角速度平滑趋近预设值
+      s.drive.t += h;
+      const u = Math.min(1, s.drive.t / DRIVE_T), k = u * u * (3 - 2 * u), It = I + (coupled ? Ir : 0);
+      s.omega = s.drive.from + (p.omega0 - s.drive.from) * k;
+      s.L = It * s.omega;
+      if (coupled) s.ring.omega = s.omega;
+      s.theta += (w0 + s.omega) / 2 * h;
+      if (u >= 1) {                               // 离合器脱开，此后 L 守恒（无摩擦时）
+        s.mode = 'free'; s.flags.drive = true; s.lastChange = s.t;
+        s.KE0 = KE(s); s.W = s.Efric = s.Eslip = 0;
+        ev(s, 'release', { omega: s.omega, L: s.L, I: It });
+      }
+
+    } else {                                      // 自由转动或制动：角动量定理 dL = M·dt
+      const tau = p.friction + (s.mode === 'brake' ? BRAKE_T : 0);
+      let dL = 0;
+      if (tau > 0 && s.L !== 0) dL = Math.min(Math.abs(s.L), tau * h) * Math.sign(s.L);
+      s.L -= dL;
+      if (s.r !== s.rT) {                         // 臂长变化：哑铃以受限速度移向目标位置
+        const d = s.rT - s.r, mv = Math.sign(d) * Math.min(Math.abs(d), ARM_VMAX * h);
+        const I2 = I + 2 * p.m * mv * (2 * s.r + mv);
+        s.W += 0.5 * s.L * s.L * (1 / I2 - 1 / I);   // E_k = L²/2I：I 减小 → 人做正功（精确式）
+        if (!s.moving) { s.moving = true; s.still = 0; s.arm0 = { r: s.r, omega: s.omega, ke: KE(s), W: s.W }; ev(s, 'arm-start', { r: s.r, omega: s.omega }); }
+        s.still = 0;
+        s.r += mv; I = I2; s.flags.arm = true; s.lastChange = s.t;
+      } else if (s.moving) {
+        s.still += h;
+        if (s.still >= 0.2) {                     // 到位后停稳 0.2 s 才算"收臂结束"：演示中的逐帧微调不算新的收臂
+          s.moving = false; s.still = 0;
+          ev(s, 'arm-end', { r0: s.arm0.r, omega0: s.arm0.omega, ke0: s.arm0.ke, r: s.r, omega: s.omega, L: s.L, KE: KE(s), dW: s.W - s.arm0.W });
+        }
+      }
+      const It = I + (coupled ? Ir : 0);
+      s.omega = s.L / It;
+      if (dL) s.Efric += Math.abs(dL * (w0 + s.omega) / 2);   // 梯形积分 ∫τω dt
+      if (coupled) s.ring.omega = s.omega;
+      s.theta += (w0 + s.omega) / 2 * h;
+      if (s.mode === 'brake' && s.L === 0) { s.mode = 'free'; ev(s, 'braked'); }
+      else if (w0 !== 0 && s.L === 0) ev(s, 'stop');      // 被摩擦力矩耗尽角动量而自然停下
+    }
+
+    // 光电门：挡光片前沿每穿过一次记一个时刻，相邻两次之差即周期
+    const lead0 = th0 + FLAG_W, lead1 = s.theta + FLAG_W;
+    const k = Math.floor((lead1 - GATE_PHI) / TAU);
+    if (k > s.gate.n && lead1 > lead0) crossing(s, k, s.t + h * (GATE_PHI + k * TAU - lead0) / (lead1 - lead0));
+    const g = s.gate;
+    g.blocked = ((s.theta - GATE_PHI) % TAU + TAU) % TAU < FLAG_W;
+    if (g.led > 0) g.led = Math.max(0, g.led - h * 5);
+    s.t += h;
+  }
+
+  function crossing(s, k, tc) {
+    const g = s.gate;
+    g.n = k;                                      // 已完成的穿越次数
+    if (g.lastIn !== null && tc > g.lastIn) {
+      g.T = Math.round((tc - g.lastIn) / T_RES) * T_RES;     // 计时器只显示到 0.1 ms
+      g.drift = s.omega > 1e-9 ? Math.abs(s.omega - g.revW) / s.omega : 1;
+    }
+    g.revW = s.omega; g.lastIn = tc; g.led = 1; g.rev++;
+    g.clean = !(s.flags.arm || s.flags.ring || s.flags.drive);   // 刚过去的这一圈是否"干净"
+    s.flags.arm = s.flags.ring = s.flags.drive = false;
+  }
+
+  /* ---------- 读数与记录 ---------- */
+  /** 本圈角速度的相对变化中，无法用轴承摩擦解释的部分 */
+  function excessDrift(s) {
+    const exp = s.p.friction * s.gate.T / (inertia(s) * s.omega);   // 仅摩擦造成的每圈相对变化
+    return s.gate.drift - exp;
+  }
+
+  /** 当前光电门读数的可信状态：none 无读数 | wait 本圈受扰动 | drift 转速在异常变化 | ok 稳定 */
+  function readingStatus(s) {
+    const g = s.gate;
+    if (g.T == null || s.omega <= 1e-6) return 'none';
+    if (s.mode !== 'free' || !g.clean || g.lastIn < s.lastChange || s.r !== s.rT || s.ring.st === 'falling' || s.ring.st === 'slipping') return 'wait';
+    return excessDrift(s) > 0.005 ? 'drift' : 'ok';
+  }
+
+  function assessReading(s) {
+    const issues = [];
+    if (s.gate.T == null || s.omega <= 1e-6) issues.push('noReading');
+    else {
+      if (s.mode === 'drive') issues.push('driving');
+      if (s.mode === 'brake') issues.push('braking');
+      if (s.ring.st === 'falling' || s.ring.st === 'slipping') issues.push('ringMoving');
+      if (!s.gate.clean || s.gate.lastIn < s.lastChange || s.r !== s.rT) issues.push('unsteady');
+      if (s.omega < OMEGA_MIN) issues.push('slow');
+      if (excessDrift(s) > 0.005) issues.push('drift');
+    }
+    return { valid: issues.length === 0, issues };
+  }
+
+  /** 记录一个数据点：ω 取自光电门周期（2π/T），而不是直接读取仿真内部值。
+   *  tm 是读数的等效时刻：周期 T 对应刚过去那一圈，等效于该圈中点的瞬时角速度。 */
+  function record(s) {
+    const a = assessReading(s), noR = a.issues.includes('noReading');
+    const w = noR ? 0 : TAU / s.gate.T, I = inertia(s);
+    return Object.assign({
+      t: s.t, tm: noR ? s.t : s.gate.lastIn - s.gate.T / 2, T: s.gate.T, omega: w, I, L: I * w, KE: 0.5 * I * w * w,
+      r: s.r, m: s.p.m, person: !!s.p.person, friction: s.p.friction,
+      ring: ringOn(s), Iring: ringOn(s) ? IringEff(s.p) : 0,
+      trueOmega: s.omega, drift: s.gate.drift, W: s.W, Efric: s.Efric, Eslip: s.Eslip,    }, a);
+  }
+
+  /** 能量收支：动能变化 应等于 人做功 − 摩擦耗散 − 打滑耗散 */
+  function energy(s) {
+    const dKE = KE(s) - s.KE0, net = s.W - s.Efric - s.Eslip;
+    return { KE: KE(s), W: s.W, Efric: s.Efric, Eslip: s.Eslip, dKE, net, residual: dKE - net };
+  }
+
+  /* ---------- 解析解（供 AI 实验台与"理论值"对照使用） ---------- */
+  /** 收臂/伸臂（无摩擦）：哑铃从 r1 移到 r2 */
+  function pull(Izero, m, r1, r2, w1) {
+    const I1 = Izero + 2 * m * r1 * r1, I2 = Izero + 2 * m * r2 * r2, L = I1 * w1;
+    const KE1 = L * L / (2 * I1), KE2 = L * L / (2 * I2);
+    return { I1, I2, L, w2: L / I2, ratio: I1 / I2, KE1, KE2, dKE: KE2 - KE1 };
+  }
+  /** 落环（无摩擦）：转动惯量为 Ir 的环落到以 w1 转动、转动惯量为 I1 的台上 */
+  function drop(I1, Ir, w1) {
+    const L = I1 * w1, I2 = I1 + Ir, KE1 = L * L / (2 * I1), KE2 = L * L / (2 * I2);
+    return { I2, L, w2: L / I2, KE1, KE2, loss: KE1 - KE2, lossFrac: Ir / I2 };
+  }
+  /** 恒定摩擦力矩下，角动量减半所需时间 */
+  const halfLife = (I, w, tau) => (tau > 0 ? I * w / (2 * tau) : Infinity);
+
+  return { TAU, DEF, GATE_PHI, FLAG_W, RING_H, RING_Z0, OMEGA_MIN, DRIVE_T, BRAKE_T,
+    I0, Iarms, Iring, IringEff, Ibase, inertia, KE,
+    create, reset, start, brake, dropRing, setArm, setParam, step,
+    readingStatus, assessReading, record, energy, pull, drop, halfLife };
+})();
+</script>
+
+<script id="mod-render">
+/* ========== 舞台渲染（Canvas 2D，斜投影） ==========
+ * 世界坐标（米）→ 屏幕：sx = cx + x·S，sy = cy − (K·y + V·z)·S。
+ * 这相当于把相机俯视约 37° 所作的正交投影：K 是水平面的纵向压缩比，V = √(1−K²) 是竖直方向的压缩比。
+ * y 越大越远、越靠屏幕上方，因此按 y 从小到大绘制（远的先画）。
+ * 画面上所有会转的东西（台面刻度、挡光片、实验者、哑铃、已落下的环）都由物理引擎的 θ 驱动。
+ */
+const Render = (() => {
+  const K = 0.6, V = 0.8, TAU = Math.PI * 2, ZT = 0.10;     // K、V：水平/竖直压缩比；ZT：台面高度
+  const COL = {
+    table: '#c7d0da', side: '#8b98a8', base: '#475569', ring: '#7c8a9c', ringSide: '#334155', ringIn: '#1e293b',
+    coat: '#2563eb', coatDark: '#1e40af', pants: '#334155', skin: '#f1c9a5', hair: '#2b2d3a', iron: '#0f172a', gate: '#334155',
+  };
+  let W = 0, Hh = 0, dpr = 1, S = 150, cx = 0, cy = 0;
+
+  function fit(cv) {
+    const w = cv.clientWidth || 360;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    S = w / (w < 520 ? 2.7 : 2.3);               // 窄屏多留边，给下方面板腾出高度
+    W = w; Hh = Math.round(S * 2.0); cx = w / 2; cy = Hh * 0.76;
+    const pw = Math.round(w * dpr), ph = Math.round(Hh * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.height = Hh + 'px'; }
+  }
+  const P = (x, y, z) => [cx + x * S, cy - (K * y + V * z) * S];
+
+  /* ---------- 基本图元 ---------- */
+  function disc(g, ox, oy, z, r, color) {          // 水平圆面
+    const [x, y] = P(ox, oy, z);
+    g.beginPath(); g.ellipse(x, y, r * S, K * r * S, 0, 0, TAU); g.fillStyle = color; g.fill();
+  }
+  function wall(g, ox, oy, r, z0, z1, a0, a1, color) {   // 竖直圆柱面的一段（a0→a1 为屏幕角度）
+    const [x, y0] = P(ox, oy, z0), [, y1] = P(ox, oy, z1), rx = r * S, ry = K * r * S;
+    g.beginPath();
+    g.ellipse(x, y0, rx, ry, 0, a0, a1); g.ellipse(x, y1, rx, ry, 0, a1, a0, true);
+    g.closePath(); g.fillStyle = color; g.fill();
+  }
+  function ringHalf(g, ox, oy, z, ro, ri, a0, a1, color) {   // 圆环顶面的一半（前/后分半绘制，便于被人物遮挡）
+    const [x, y] = P(ox, oy, z);
+    g.beginPath();
+    g.ellipse(x, y, ro * S, K * ro * S, 0, a0, a1); g.ellipse(x, y, ri * S, K * ri * S, 0, a1, a0, true);
+    g.closePath(); g.fillStyle = color; g.fill();
+  }
+  function seg(g, p0, p1, w, color) {
+    g.lineCap = 'round'; g.lineWidth = w; g.strokeStyle = color;
+    g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke();
+  }
+  function ball(g, x, y, rad) {                    // 哑铃球：带高光的径向渐变
+    const gr = g.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad);
+    gr.addColorStop(0, '#94a3b8'); gr.addColorStop(1, COL.iron);
+    g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fillStyle = gr; g.fill();
+  }
+
+  /* ---------- 场景各部分 ---------- */
+  function room(g) {
+    const hy = P(0, 2.6, 0)[1];                    // 地平线
+    const bg = g.createLinearGradient(0, 0, 0, Hh);
+    bg.addColorStop(0, '#b9c9d9'); bg.addColorStop(1, '#eef2f6');
+    g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+    const fl = g.createLinearGradient(0, hy, 0, Hh);
+    fl.addColorStop(0, '#cbd5e1'); fl.addColorStop(1, '#eef2f6');
+    g.fillStyle = fl; g.fillRect(0, hy, W, Hh - hy);
+    g.strokeStyle = 'rgba(71,85,105,.13)'; g.lineWidth = 1;
+    g.beginPath();
+    for (let x = -1.5; x <= 1.51; x += 0.3) { const sx = cx + x * S; g.moveTo(sx, hy); g.lineTo(sx, Hh); }
+    for (let y = -1.2; y <= 2.61; y += 0.3) { const sy = P(0, y, 0)[1]; g.moveTo(0, sy); g.lineTo(W, sy); }
+    g.stroke();
+  }
+
+  function table(g, s) {
+    const p = s.p, R = p.tableR, th = s.theta;
+    g.save(); g.shadowColor = 'rgba(15,23,42,.28)'; g.shadowBlur = 16; g.shadowOffsetY = 8;
+    disc(g, 0, 0, 0, 0.30, COL.base); g.restore();
+    wall(g, 0, 0, 0.30, 0, 0.04, 0, Math.PI, COL.base);
+    wall(g, 0, 0, R, 0.04, ZT, 0, Math.PI, COL.side);
+    const [tx, ty] = P(0, 0, ZT), rx = R * S, ry = K * R * S;
+    const grad = g.createLinearGradient(tx - rx, ty - ry, tx + rx, ty + ry);
+    grad.addColorStop(0, '#f1f5f9'); grad.addColorStop(0.55, '#d5dde6'); grad.addColorStop(1, '#b9c4d1');
+    g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, TAU); g.fillStyle = grad; g.fill();
+
+    g.save(); g.beginPath(); g.ellipse(tx, ty, rx, ry, 0, 0, TAU); g.clip();
+    g.lineCap = 'round';
+    g.lineWidth = Math.max(1, 0.012 * S); g.strokeStyle = 'rgba(71,85,105,.6)';
+    g.beginPath();                                 // 24 条刻度随转台转动
+    for (let i = 0; i < 24; i++) {
+      const a = th + i * TAU / 24, c = Math.cos(a), n = Math.sin(a);
+      g.moveTo(...P(0.9 * R * c, 0.9 * R * n, ZT)); g.lineTo(...P(R * c, R * n, ZT));
+    }
+    g.stroke();
+    seg(g, P(0.16 * Math.cos(th), 0.16 * Math.sin(th), ZT), P(0.88 * R * Math.cos(th), 0.88 * R * Math.sin(th), ZT), Math.max(1.5, 0.016 * S), 'rgba(79,70,229,.7)');
+    g.restore();
+    disc(g, 0, 0, ZT + 0.002, 0.055, '#1e293b');
+
+    // 挡光片：固定在台缘的红色小旗，每转一圈穿过光电门一次
+    const c = Math.cos(th), n = Math.sin(th);
+    g.beginPath();
+    g.moveTo(...P(R * c, R * n, ZT)); g.lineTo(...P((R + 0.03) * c, (R + 0.03) * n, ZT));
+    g.lineTo(...P((R + 0.03) * c, (R + 0.03) * n, ZT + 0.07)); g.lineTo(...P(R * c, R * n, ZT + 0.07));
+    g.closePath(); g.fillStyle = '#dc2626'; g.fill();
+  }
+
+  function holders(g, s) {                         // 托住圆环的一对电磁翻板
+    const beta = s.holder * 1.9;                   // 0 托住 → 1 完全翻下
+    for (const sg of [1, -1]) {
+      const px = sg * 0.80, [x, yb] = P(px, 0, 0), [, yt] = P(px, 0, 0.60);
+      disc(g, px, 0, 0, 0.085, '#64748b');
+      g.fillStyle = '#94a3b8'; g.fillRect(x - 0.022 * S, yt, 0.044 * S, yb - yt);
+      const ex = px - sg * 0.36 * Math.cos(beta), ez = 0.50 - 0.36 * Math.sin(beta);
+      seg(g, P(px, 0, 0.52), P(ex, 0, ez), 0.045 * S, '#475569');
+      disc(g, ex, 0, ez + 0.012, 0.035, '#f59e0b');
+    }
+  }
+
+  function ringPos(s) {                            // 圆环中心（偏距）与所在高度
+    const rg = s.ring, p = s.p;
+    const a = rg.st === 'coupled' ? s.theta + rg.aT : rg.aLab;
+    return { ox: p.ringD * Math.cos(a), oy: p.ringD * Math.sin(a), z: ZT + rg.z, ro: p.ringR2, ri: p.ringR1 };
+  }
+  function ringBack(g, s) {
+    if (s.ring.st === 'none') return;
+    const q = ringPos(s);
+    wall(g, q.ox, q.oy, q.ri, q.z, q.z + Physics.RING_H, Math.PI, TAU, COL.ringIn);
+    ringHalf(g, q.ox, q.oy, q.z + Physics.RING_H, q.ro, q.ri, Math.PI, TAU, COL.ring);
+  }
+  function ringFront(g, s) {
+    if (s.ring.st === 'none') return;
+    const q = ringPos(s), top = q.z + Physics.RING_H, th = s.theta;
+    wall(g, q.ox, q.oy, q.ro, q.z, top, 0, Math.PI, COL.ringSide);
+    ringHalf(g, q.ox, q.oy, top, q.ro, q.ri, 0, Math.PI, COL.ring);
+    g.lineWidth = Math.max(1, 0.012 * S); g.strokeStyle = 'rgba(15,23,42,.45)';   // 环上的刻度：落下后随台转动
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (s.ring.st === 'coupled' ? th + s.ring.aT : 0) + i * TAU / 8, c = Math.cos(a), n = Math.sin(a);
+      g.moveTo(...P(q.ox + q.ri * c, q.oy + q.ri * n, top)); g.lineTo(...P(q.ox + q.ro * c, q.oy + q.ro * n, top));
+    }
+    g.stroke();
+  }
+
+  function arm(g, B, sg, r, hasBell) {
+    const ds = 1 - 0.12 * B.wy(sg * r, 0);         // 远近微缩
+    const [x0, y0] = B(sg * 0.19, 0, 1.38), [x1, y1] = B(sg * r, 0, 1.20);
+    g.lineCap = 'round'; g.lineWidth = 0.075 * S * ds; g.strokeStyle = COL.coatDark;
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 0.05 * S, x1, y1); g.stroke();
+    if (hasBell) {                                 // 哑铃：沿切向的短杠，两端为铁球
+      const e = [[0.11, B.wy(sg * r, 0.11)], [-0.11, B.wy(sg * r, -0.11)]].sort((a, b) => a[1] - b[1]);
+      seg(g, B(sg * r, e[0][0], 1.20), B(sg * r, e[1][0], 1.20), 0.036 * S * ds, COL.iron);
+      for (const [yb] of e) { const [x, y] = B(sg * r, yb, 1.20); ball(g, x, y, 0.062 * S * ds); }
+    }
+    const [hx, hy] = B(sg * (r - 0.02), 0, 1.20);
+    g.beginPath(); g.arc(hx, hy, 0.036 * S * ds, 0, TAU); g.fillStyle = COL.skin; g.fill();
+  }
+
+  /** 躯干：每一高度的横截面是椭圆（半轴 wx、wy），投影后的半宽为 √((wx·cosθ)² + (K·wy·sinθ)²)，侧看时不会压成一条线 */
+  function torso(g, c, n) {
+    const LV = [[0.88, 0.15, 0.11], [1.05, 0.155, 0.115], [1.28, 0.19, 0.12], [1.37, 0.20, 0.12], [1.44, 0.12, 0.10], [1.475, 0.055, 0.055]];
+    const pt = ([z, wx, wy], sg) => [cx + sg * Math.hypot(wx * c, K * wy * n) * S, cy - V * z * S];
+    const Ls = LV.map(l => pt(l, -1)), Rs = LV.map(l => pt(l, 1)), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    g.beginPath(); g.moveTo(...Ls[0]);
+    for (let i = 1; i < Ls.length - 1; i++) g.quadraticCurveTo(...Ls[i], ...mid(Ls[i], Ls[i + 1]));
+    g.lineTo(...Ls[Ls.length - 1]); g.lineTo(...Rs[Rs.length - 1]);
+    for (let i = Rs.length - 2; i > 0; i--) g.quadraticCurveTo(...Rs[i], ...mid(Rs[i], Rs[i - 1]));
+    g.lineTo(...Rs[0]);
+    g.quadraticCurveTo(cx, Rs[0][1] + 0.05 * S * (0.3 + 0.7 * Math.abs(c)), ...Ls[0]);   // 下摆
+    g.closePath();
+    const aw = 0.2 * S, tg = g.createLinearGradient(cx - aw, 0, cx + aw, 0);            // 圆柱式着色，体现立体感
+    tg.addColorStop(0, '#1d4ed8'); tg.addColorStop(0.38, '#60a5fa'); tg.addColorStop(1, '#1e40af');
+    g.fillStyle = tg; g.fill();
+    return { top: cy - V * 1.475 * S, hip: cy - V * 0.90 * S };
+  }
+
+  function person(g, s) {                          // 站在台上的实验者；B 把身体坐标（x 沿手臂，-y 为正面）映射到屏幕
+    if (!s.p.person) return;
+    const th = s.theta, c = Math.cos(th), n = Math.sin(th), r = s.r;
+    const B = (xb, yb, z) => P(xb * c - yb * n, xb * n + yb * c, z);
+    B.wy = (xb, yb) => xb * n + yb * c;            // 该点的世界 y（判断远近）
+    const arms = [1, -1].map(sg => ({ sg, wy: B.wy(sg * r, 0) })).sort((a, b) => a.wy - b.wy);
+    arm(g, B, arms[0].sg, r, s.p.m > 0);
+    for (const l of [1, -1].map(sg => ({ sg, wy: B.wy(sg * 0.1, 0) })).sort((a, b) => a.wy - b.wy)) {
+      seg(g, B(l.sg * 0.085, 0, 0.90), B(l.sg * 0.105, -0.03, ZT), 0.095 * S, COL.pants);
+      const [fx, fy] = B(l.sg * 0.105, -0.06, ZT);
+      g.beginPath(); g.ellipse(fx, fy, 0.075 * S, 0.04 * S, 0, 0, TAU); g.fillStyle = COL.iron; g.fill();
+    }
+    g.beginPath(); g.ellipse(cx, cy - V * (ZT + 0.003) * S, 0.24 * S, K * 0.24 * S, 0, 0, TAU); g.fillStyle = 'rgba(15,23,42,.16)'; g.fill();   // 人影
+    const tp = torso(g, c, n);
+    seg(g, [cx, tp.top + 0.02 * S], [cx, tp.hip], 1.5, 'rgba(255,255,255,.4)');
+    if (c > 0.25) {                                // 胸牌：只在面向镜头时可见
+      const [bx, by] = B(0.10, -0.12, 1.26);
+      g.globalAlpha = (c - 0.25) / 0.75; g.fillStyle = '#fff'; g.fillRect(bx - 0.035 * S, by - 0.024 * S, 0.07 * S, 0.048 * S); g.globalAlpha = 1;
+    }
+    const [hdx, hdy] = B(0, 0, 1.60), hr = 0.105 * S;
+    g.beginPath(); g.arc(hdx, hdy, hr, 0, TAU); g.fillStyle = COL.hair; g.fill();
+    if (c > -0.15) {                               // 脸：正面朝向镜头的程度为 cosθ
+      const w = hr * (c > 0 ? 0.45 + 0.55 * c : 0.28), fx = hdx + n * hr * (c > 0 ? 0.30 : 0.62);
+      g.save(); g.beginPath(); g.arc(hdx, hdy, hr - 0.5, 0, TAU); g.clip();
+      g.beginPath(); g.ellipse(fx, hdy + hr * 0.12, w, hr * 0.8, 0, 0, TAU); g.fillStyle = COL.skin; g.fill();
+      if (c > 0.5) {
+        g.fillStyle = '#1f2937';
+        g.beginPath(); g.arc(fx - hr * 0.28, hdy, hr * 0.07, 0, TAU); g.arc(fx + hr * 0.28, hdy, hr * 0.07, 0, TAU); g.fill();
+      }
+      g.restore();
+    }
+    arm(g, B, arms[1].sg, r, s.p.m > 0);
+  }
+
+  function gate(g, s) {                            // 光电门：立在台边，门形支架跨在挡光片的路径上
+    const a = Physics.GATE_PHI, R = s.p.tableR;
+    const [x, yb] = P((R + 0.10) * Math.cos(a), (R + 0.10) * Math.sin(a), 0), [, yt] = P((R + 0.10) * Math.cos(a), (R + 0.10) * Math.sin(a), 0.27);
+    disc(g, (R + 0.10) * Math.cos(a), (R + 0.10) * Math.sin(a), 0, 0.085, '#64748b');
+    g.fillStyle = '#94a3b8'; g.fillRect(x - 0.022 * S, yt, 0.044 * S, yb - yt);
+    const [hx, hy] = P((R + 0.015) * Math.cos(a), (R + 0.015) * Math.sin(a), 0.25);
+    seg(g, [x, yt + 0.015 * S], [hx, hy], 0.04 * S, COL.gate);
+    const w = 0.13 * S, leg = 0.024 * S, h = 0.085 * S;
+    g.fillStyle = COL.gate;
+    g.fillRect(hx - w / 2, hy, w, 0.03 * S); g.fillRect(hx - w / 2, hy, leg, h); g.fillRect(hx + w / 2 - leg, hy, leg, h);
+    g.strokeStyle = 'rgba(239,68,68,.6)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(hx - w / 2 + leg, hy + h * 0.62); g.lineTo(hx + w / 2 - leg, hy + h * 0.62); g.stroke(); g.setLineDash([]);
+    const led = s.gate.blocked ? 1 : s.gate.led;    // 挡光时 LED 亮起
+    g.beginPath(); g.arc(hx, hy - 0.012 * S, 0.018 * S, 0, TAU); g.fillStyle = `rgba(${led > 0 ? '239,68,68' : '127,29,29'},${0.4 + 0.6 * led})`; g.fill();
+  }
+
+  function effects(g, s, fx) {
+    fx = fx || {};
+    if (fx.flash > 0 && s.ring.st !== 'none') {    // 落环触台：一圈白光扩散
+      const q = ringPos(s), [x, y] = P(q.ox, q.oy, q.z), r = q.ro * (1 + 0.3 * (1 - fx.flash));
+      g.beginPath(); g.ellipse(x, y, r * S, K * r * S, 0, 0, TAU);
+      g.strokeStyle = `rgba(255,255,255,${0.8 * fx.flash})`; g.lineWidth = 3 * fx.flash + 1; g.stroke();
+    }
+    if (s.ring.st === 'slipping') {                // 打滑火花：由时间驱动的伪随机短划
+      const q = ringPos(s), [x, y] = P(q.ox, q.oy, q.z + 0.01);
+      g.lineCap = 'round'; g.lineWidth = 2;
+      for (let i = 0; i < 7; i++) {
+        const u = Math.sin(s.t * 61 + i * 12.9898) * 0.5 + 0.5, v = Math.sin(s.t * 47 + i * 78.233) * 0.5 + 0.5;
+        const a = u * TAU, len = (0.03 + 0.05 * v) * S, x0 = x + q.ro * S * Math.cos(a), y0 = y + K * q.ro * S * Math.sin(a);
+        g.strokeStyle = `rgba(251,146,60,${0.4 + 0.6 * v})`;
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + len * Math.cos(a + 0.6), y0 + len * Math.sin(a + 0.6)); g.stroke();
+      }
+    }
+  }
+
+  function draw(cv, s, fx) {
+    fit(cv);
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    room(g); table(g, s); holders(g, s); ringBack(g, s); person(g, s); ringFront(g, s); gate(g, s); effects(g, s, fx);
+  }
+  return { draw };
+})();
+</script>
+
+<script id="mod-chart">
+/* ========== 轻量图表（Canvas 折线图与散点拟合图，不依赖第三方库） ========== */
+const Chart = (() => {
+  const PAD = { l: 42, r: 8, t: 8, b: 20 }, TAU = Math.PI * 2;
+  const tick = v => (v !== 0 && (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3)) ? v.toExponential(0) : String(+v.toPrecision(3));
+
+  /** 画布按设备像素比缩放、清空，并返回绘图区 */
+  function prep(cv, h) {
+    const w = cv.clientWidth || 220, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    return { g, w, h, L: PAD.l, T: PAD.t, R: w - PAD.r, B: h - PAD.b };
+  }
+
+  function axes(q, x0, x1, y0, y1) {
+    const { g, L, T, R, B } = q;
+    const X = x => L + (x - x0) / (x1 - x0) * (R - L), Y = y => B - (y - y0) / (y1 - y0) * (B - T);
+    g.font = '10px system-ui,sans-serif'; g.lineWidth = 1; g.strokeStyle = '#e2e8f0'; g.fillStyle = '#64748b';
+    for (const t of U.ticks(y0, y1, 3)) {
+      g.beginPath(); g.moveTo(L, Y(t)); g.lineTo(R, Y(t)); g.stroke();
+      g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(tick(t), L - 4, Y(t));
+    }
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (const t of U.ticks(x0, x1, 4)) if (t >= x0 && t <= x1) g.fillText(tick(t), X(t), B + 4);
+    return { X, Y };
+  }
+
+  /** 多条折线。series: [{ pts:[[x,y]…], color, dash?, width? }]；opt: { x0, x1, zero, marks:[{a,b,color}], height } */
+  function line(cv, series, opt = {}) {
+    const q = prep(cv, opt.height || 130), g = q.g;
+    let x0 = opt.x0 ?? 0, x1 = opt.x1 ?? 0, hi = -Infinity, lo = Infinity;
+    for (const s of series) for (const [x, y] of s.pts) { x1 = Math.max(x1, x); hi = Math.max(hi, y); lo = Math.min(lo, y); }
+    if (!Number.isFinite(hi)) { hi = 1; lo = 0; }
+    if (x1 <= x0) x1 = x0 + 1;
+    const y0 = opt.zero === false ? lo - (hi - lo || Math.abs(hi) || 1) * 0.15 : Math.min(0, lo);
+    const y1 = opt.zero === false ? hi + (hi - lo || Math.abs(hi) || 1) * 0.15 : Math.max(hi * 1.08, 1);
+    const { X, Y } = axes(q, x0, x1, y0, y1);
+    for (const m of opt.marks || []) { g.fillStyle = m.color || 'rgba(217,119,6,.14)'; g.fillRect(X(m.a), q.T, Math.max(1, X(m.b) - X(m.a)), q.B - q.T); }
+    g.save(); g.beginPath(); g.rect(q.L, q.T, q.R - q.L, q.B - q.T); g.clip();
+    for (const s of series) {
+      g.strokeStyle = s.color; g.lineWidth = s.width || 1.6; g.setLineDash(s.dash || []); g.lineJoin = 'round';
+      g.beginPath();
+      s.pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))));
+      g.stroke();
+    }
+    g.restore(); g.setLineDash([]);
+  }
+
+  /** 散点 + 可选拟合直线。pts: [[x,y]…]；opt: { fit:{k,b}, color, height, eq } */
+  function scatter(cv, pts, opt = {}) {
+    const q = prep(cv, opt.height || 220), g = q.g;
+    let x0 = 0, x1 = 1, y0 = 0, y1 = 1;
+    if (pts.length) {
+      [x0, x1, y0, y1] = pts.reduce((a, [x, y]) => [Math.min(a[0], x), Math.max(a[1], x), Math.min(a[2], y), Math.max(a[3], y)], [Infinity, -Infinity, Infinity, -Infinity]);
+    }
+    const mx = (x1 - x0 || Math.abs(x1) || 1) * 0.1, my = (y1 - y0 || Math.abs(y1) || 1) * 0.15;
+    const { X, Y } = axes(q, x0 - mx, x1 + mx, y0 - my, y1 + my);
+    if (opt.fit) {
+      g.strokeStyle = '#4f46e5'; g.lineWidth = 1.5; g.setLineDash([5, 4]);
+      g.beginPath(); g.moveTo(X(x0 - mx), Y(opt.fit.k * (x0 - mx) + opt.fit.b)); g.lineTo(X(x1 + mx), Y(opt.fit.k * (x1 + mx) + opt.fit.b)); g.stroke();
+      g.setLineDash([]);
+    }
+    g.fillStyle = opt.color || '#ea580c';
+    for (const [x, y] of pts) { g.beginPath(); g.arc(X(x), Y(y), 3.5, 0, TAU); g.fill(); }
+    if (opt.eq) { g.font = '11px system-ui,sans-serif'; g.fillStyle = '#334155'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(opt.eq, q.L + 6, q.T + 4); }
+  }
+  return { line, scatter };
+})();
+</script>
+
+<script id="mod-app">
+/* ========== 应用层（一）：状态、主循环与操作控件 ==========
+ * 界面只做三件事：把用户操作翻译成对 Physics 的调用、每帧读取仿真状态刷新画面与读数、
+ * 把仿真事件转交给 Hooks（数据记录、AI 助手、评估在后续模块中实现）。
+ * 界面层不参与物理计算，"变快/变慢"全部来自物理引擎。
+ */
+const Hooks = { event() {}, record() {}, task() {}, tab() {}, say() {} };
+
+const App = (() => {
+  const P = Physics;
+  const S = {
+    sim: P.create(), speed: 1, task: 'arm', tab: 'data', series: 0, rows: [], releaseT: 0,
+    se: { pred: {}, quiz: {}, analysis: {}, notes: [], seen: {} },       // 会话：预测、概念题作答、分析结果、备注、已提示过的 key
+    fx: { flash: 0 }, buf: { t: [], w: [], L: [] }, marks: [], demo: null, frame: 0,
+    set: Object.assign({ level: 'guide', proactive: true }, U.load('spin.set', {})),
+  };
+  const PARAMS = [['#pM', 'm'], ['#pW0', 'omega0'], ['#pF', 'friction'], ['#pPerson', 'person'], ['#pRM', 'ringM'], ['#pRD', 'ringD']];
+  const cache = new Map();
+  /** 带缓存的 DOM 查找；innerHTML 重建过的元素已脱离文档，此时重新查找（否则会一直操作旧元素） */
+  const el = sel => {
+    const c = cache.get(sel);
+    if (c && c.isConnected) return c;
+    const e = U.$(sel);
+    cache.set(sel, e);
+    return e;
+  };
+  /** 带缓存的 DOM 更新：值没变就不碰 DOM（每帧调用也不产生无谓重排）。prop 为 text / html / dis 或类名 */
+  function put(sel, v, prop) {
+    const k = sel + '.' + prop;
+    if (cache.get(k) === v) return;
+    cache.set(k, v);
+    const e = el(sel);
+    if (prop === 'text') e.textContent = v; else if (prop === 'html') e.innerHTML = v; else if (prop === 'dis') e.disabled = v; else e.classList.toggle(prop, v);
+  }
+
+  /* ---------- AI 演示 / 自动流程：按顺序执行一组步骤 ---------- */
+  const Demo = {
+    // 每步：{ do: fn, until: fn(sim)→bool, wait: 秒, arm: 目标半径, dur: 秒, say: 文本或函数 }
+    //      do 立即执行；until 返回 true、或等待时间（wait / dur）到了，就进入下一步
+    make(steps, onEnd) { return { steps, i: 0, t: 0, r0: 0, onEnd }; },
+    step(d, s, dt) {
+      for (;;) {
+        const st = d.steps[d.i];
+        if (!st) { S.demo = null; if (d.onEnd) d.onEnd(); return; }
+        if (st.do && !st.done) { st.done = true; st.do(); }
+        if (st.say && !st.said) { st.said = true; Hooks.say(typeof st.say === 'function' ? st.say(s) : st.say); }
+        if (st.arm != null && !st.r0) st.r0 = s.rT;
+        if (st.arm != null) P.setArm(s, st.r0 + (st.arm - st.r0) * Math.min(1, d.t / (st.dur || 2)));
+        if (st.until ? st.until(s) : d.t >= (st.wait || st.dur || 0)) { d.i++; d.t = 0; continue; }
+        d.t += dt;
+        return;
+      }
+    },
+  };
+
+  /* ---------- 主循环 ---------- */
+  let last = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    tick(dt * S.speed);
+    requestAnimationFrame(frame);
+  }
+
+  function tick(dt) {
+    const s = S.sim;
+    if (S.demo) Demo.step(S.demo, s, dt);
+    P.step(s, dt);
+    const evs = s.ev; s.ev = [];                  // 事件交给应用层，物理引擎只负责产生
+    for (const e of evs) onEvent(e);
+    S.fx.flash = Math.max(0, S.fx.flash - dt * 2.5);
+    sample();
+    Render.draw(el('#stage'), s, S.fx);
+    readouts(s); buttons(s);
+    if (S.tab === 'data' && S.frame++ % 3 === 0) charts();
+  }
+
+  function onEvent(e) {
+    const tail = S.marks[S.marks.length - 1];
+    if (e.type === 'drive') S.series++;          // 每次启动算新的一轮
+    if (e.type === 'release') S.releaseT = e.t;  // 本轮角动量开始守恒的时刻（摩擦修正要用）
+    if (e.type === 'reset') clearBuf();
+    if (e.type === 'land') S.fx.flash = 1;
+    if (e.type === 'arm-start') S.marks.push({ a: e.t, b: e.t, color: 'rgba(234,88,12,.18)' });
+    if (e.type === 'arm-end' && tail) tail.b = e.t;
+    if (e.type === 'drop') S.marks.push({ a: e.t, b: e.t, color: 'rgba(37,99,235,.18)' });
+    if (e.type === 'couple' && tail) tail.b = e.t;
+    if (e.type === 'stop') U.toast('转台已停下：摩擦力矩把角动量耗尽了');
+    if (e.type === 'param') syncParams();
+    Hooks.event(e);
+  }
+
+  function clearBuf() { S.buf = { t: [], w: [], L: [] }; S.marks = []; }
+
+  /** 以 20 Hz 采样 ω、L，用于实时曲线（只保留最近 90 s） */
+  function sample() {
+    const s = S.sim, b = S.buf;
+    if (b.t.length && s.t - b.t[b.t.length - 1] < 0.05) return;
+    b.t.push(s.t); b.w.push(s.omega); b.L.push(s.L);
+    let i = 0;
+    while (i < b.t.length && b.t[i] < s.t - 90) i++;
+    if (i > 40) { b.t.splice(0, i); b.w.splice(0, i); b.L.splice(0, i); }
+  }
+
+  function charts() {
+    const b = S.buf, n = b.t.length, step = Math.max(1, Math.ceil(n / 300));
+    const pts = k => { const o = []; for (let i = 0; i < n; i += step) o.push([b.t[i], b[k][i]]); return o; };
+    const opt = { x1: Math.max(10, S.sim.t), marks: S.marks, height: 120 };
+    Chart.line(el('#cvW'), [{ pts: pts('w'), color: '#ea580c' }], opt);
+    Chart.line(el('#cvL'), [{ pts: pts('L'), color: '#0d9488' }], Object.assign({ zero: false }, opt));
+  }
+
+  /* ---------- 读数与按钮状态 ---------- */
+  function readouts(s) {
+    const st = P.readingStatus(s), has = s.gate.T != null && s.omega > 1e-6;
+    put('#roOmega', s.omega.toFixed(3), 'text');
+    put('#roT', has ? s.gate.T.toFixed(4) : '——', 'text');
+    put('#roTState', { none: '等待转动', wait: '趋稳中…', drift: '转速异常', ok: s.p.friction > 0 ? '稳定·有摩擦' : '读数稳定 ✓' }[st], 'text');
+    put('#roT', st === 'ok', 'ok'); put('#roT', st === 'wait' || st === 'drift', 'wait');
+    put('#roL', s.L.toFixed(3), 'text'); put('#roKE', P.KE(s).toFixed(2), 'text'); put('#roI', P.inertia(s).toFixed(3), 'text');
+    const run = s.mode !== 'free' || s.omega > 1e-6;
+    put('#hudMode', s.mode === 'drive' ? '电机驱动中' : s.mode === 'brake' ? '制动中' : run ? '自由旋转' : '待机', 'text');
+    put('#hudMode', run, 'run');
+    put('#hudTask', (S.task === 'arm' ? '任务：收臂' : S.task === 'ring' ? '任务：落环' : '任务：摩擦') + (S.demo ? ' · AI 演示中' : ''), 'text');
+    const sl = el('#slR');
+    if (!sl.drag) sl.value = s.rT;
+    put('#outR', s.rT.toFixed(3) + ' m', 'text');
+  }
+
+  function buttons(s) {
+    const busy = s.ring.st === 'falling' || s.ring.st === 'slipping', stopped = s.omega <= 1e-6 && !busy;
+    put('#btnStart', s.mode === 'drive' || busy, 'dis');
+    put('#btnRecord', s.omega <= 1e-6, 'dis');
+    put('#btnDrop', s.ring.st !== 'loaded' || s.mode !== 'free', 'dis');
+    put('#btnBrake', stopped && s.ring.st === 'loaded' && s.t === 0, 'dis');
+    put('#btnBrake', stopped ? '↺ 复位' : '■ 制动', 'text');
+  }
+
+  /* ---------- 用户操作 ---------- */
+  function start() {
+    const s = S.sim;
+    if (s.ring.st === 'coupled' && s.omega > 1e-6) {   // 圆环还在台上：自动 制动 → 复位 → 启动
+      U.toast('圆环还在台上，已自动制动、复位并重新启动');
+      S.demo = Demo.make([
+        { until: () => P.brake(s) || s.mode === 'brake' },
+        { until: () => s.omega === 0 && s.mode === 'free' },
+        { do: () => { P.reset(s); P.start(s); } },
+      ]);
+      return;
+    }
+    if (!P.start(s)) U.toast('请等圆环落稳后再启动', 'warn');
+  }
+
+  function brakeOrReset() {
+    const s = S.sim;
+    if (s.omega > 1e-6 || s.ring.st === 'slipping') { P.brake(s); return; }
+    if (s.ring.st !== 'loaded' || s.t > 0) { P.reset(s); U.toast('已复位：圆环装回托架'); }
+  }
+
+  /** 记录一个数据点：ω 来自光电门读数；无效的读数也保留在表中标红，便于复盘 */
+  function record(actor = 'user') {
+    const s = S.sim, why = { noReading: '转台没在转，没有读数', driving: '电机还在驱动', braking: '正在制动', ringMoving: '圆环正在下落或打滑', unsteady: '系统还没稳定', slow: '转速太低', drift: '角速度异常变化' };
+    const row = Object.assign(P.record(s), {
+      id: Date.now().toString(36) + Math.random().toString(16).slice(2, 6),
+      task: S.task, series: S.series, actor, t0: S.releaseT || 0, phase: s.ring.st === 'coupled' ? 'after' : 'before',
+    });
+    S.rows.push(row);
+    if (actor === 'user') U.toast(row.valid ? `已记录：T = ${row.T.toFixed(4)} s，ω = ${row.omega.toFixed(4)} rad/s` : `已记录，但读数无效：${row.issues.map(k => why[k]).join('；')}`, row.valid ? 'ok' : 'warn', row.valid ? 2200 : 3800);
+    Hooks.record(row);
+    return row;
+  }
+
+  function syncParams() {
+    const p = S.sim.p;
+    for (const [id, k] of PARAMS) el(id).value = String(p[k]);
+    el('#pM').disabled = !p.person;
+    put('#pSummary', `I₀ = ${P.I0(p).toFixed(2)} kg·m² · τ = ${p.friction} N·m`, 'text');
+    put('#pIring', `${P.Iring(p).toFixed(4)} kg·m²`, 'text');
+  }
+
+  function showTab(tab) {
+    S.tab = tab;
+    for (const b of U.$$('#tabsNav button')) b.classList.toggle('on', b.dataset.tab === tab);
+    for (const p of U.$$('.panel')) p.classList.toggle('on', p.id === 'tab-' + tab);
+    if (tab === 'data') charts();
+    Hooks.tab(tab);
+  }
+
+  function setTask(task) {
+    S.task = task;
+    for (const b of U.$$('#taskSeg button')) b.classList.toggle('on', b.dataset.task === task);
+    Hooks.task(task);
+  }
+
+  function bind() {
+    U.on(el('#btnStart'), 'click', () => { S.demo = null; start(); });
+    U.on(el('#btnRecord'), 'click', () => { S.demo = null; record('user'); });
+    U.on(el('#btnDrop'), 'click', () => { S.demo = null; if (!P.dropRing(S.sim)) U.toast('现在不能落环：圆环需在托架上，且转台处于自由转动状态', 'warn'); });
+    U.on(el('#btnBrake'), 'click', () => { S.demo = null; brakeOrReset(); });
+    const sl = el('#slR');                         // 拖动滑块 = 设定哑铃半径的目标值
+    U.on(sl, 'pointerdown', () => { sl.drag = true; S.demo = null; });   // 用户的操作会打断 AI 演示
+    U.on(window, 'pointerup', () => { sl.drag = false; });
+    U.on(sl, 'input', () => P.setArm(S.sim, +sl.value));
+    for (const [id, k] of PARAMS) U.on(el(id), 'change', e => {
+      if (!P.setParam(S.sim, k, e.target.value)) U.toast('这个参数只能在转台静止、圆环未释放时修改', 'warn');
+      syncParams();
+    });
+    for (const b of U.$$('#taskSeg button')) U.on(b, 'click', () => setTask(b.dataset.task));
+    for (const b of U.$$('#tabsNav button')) U.on(b, 'click', () => showTab(b.dataset.tab));
+    for (const b of U.$$('#speed button')) U.on(b, 'click', () => {
+      S.speed = +b.dataset.s;
+      for (const c of U.$$('#speed button')) c.classList.toggle('on', c === b);
+    });
+  }
+
+  function init() {
+    window.addEventListener('error', e => U.errors.push(String(e.message)));
+    window.addEventListener('unhandledrejection', e => U.errors.push('promise: ' + String(e.reason)));
+    bind(); syncParams(); showTab('data');
+    requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  }
+  return { S, Demo, el, put, record, start, showTab, setTask, init };
+})();
+App.init();
+</script>
+
+<script id="mod-data">
+/* ========== 数据分析（纯计算） ==========
+ * 只做"从数据点出发"的计算：守恒检验、线性化拟合、能量核算、冲量矩修正。
+ * 输入是记录下来的数据点（ω 来自光电门读数），不读取仿真内部状态，便于单元测试。
+ * 只有同一轮（同一次启动之后）的数据才有相同的初始角动量，所以各项检验都按"轮次"分组进行。
+ */
+const Data = (() => {
+  const rel = (a, b) => (b === 0 ? Math.abs(a) : Math.abs(a - b) / Math.abs(b));
+  const byTime = (a, b) => a.tm - b.tm;
+  /** 某个任务下由学生记录的有效数据点（按时间排序） */
+  const usable = (rows, task) => rows.filter(r => r.task === task && r.valid && r.actor !== 'ai').sort(byTime);
+  /** 按轮次分组 */
+  const group = rows => {
+    const m = new Map();
+    for (const r of rows) { if (!m.has(r.series)) m.set(r.series, []); m.get(r.series).push(r); }
+    return [...m.values()];
+  };
+  /** 取有效点最多的那一轮 */
+  const pickSeries = rows => group(rows).sort((a, b) => b.length - a.length)[0] || null;
+
+  /** 角动量一致性：每一轮内 L 的 (max−min)/mean；有摩擦时再用 L + τ(tm − t₀) 修正后比较 */
+  function lStats(rows) {
+    return group(rows).filter(g => g.length >= 2).map(g => {
+      const L = g.map(r => r.L), mean = U.mean(L), fric = g[0].friction > 0;
+      const C = g.map(r => r.L + r.friction * (r.tm - r.t0)), cm = U.mean(C);
+      return { series: g[0].series, n: g.length, mean, spread: (Math.max(...L) - Math.min(...L)) / mean, fric,
+        corrSpread: fric ? (Math.max(...C) - Math.min(...C)) / cm : 0 };
+    });
+  }
+  /** 某一轮的角动量一致性指标：有摩擦时取修正后的偏差，否则取原始偏差（无摩擦时 corrSpread = 0 表示"不适用"） */
+  const spread = s => s.fric ? Math.min(s.spread, s.corrSpread) : s.spread;
+
+  /** 线性化拟合：由 L = (I₀ + 2mr²)ω 得 1/ω = I₀/L + (2m/L)·r²，斜率的倒数给出 L，截距给出 I₀ */
+  function fitPull(rows) {
+    const g = pickSeries(rows);
+    if (!g || new Set(g.map(r => r.r)).size < 2) return null;
+    const m = g[0].m;
+    if (!(m > 0)) return { series: g[0].series, n: g.length, noMass: true };
+    const pts = g.map(r => [r.r * r.r, 1 / r.omega]), f = U.linreg(pts);
+    if (!f || !f.k) return null;
+    const L = 2 * m / f.k, I0 = f.b * L;
+    return { series: g[0].series, n: f.n, k: f.k, b: f.b, r2: f.r2, L, I0, pts, m, others: group(rows).length - 1 };
+  }
+
+  /** 能量核算：同一轮内相邻两点之间 ΔE_k 是否等于 人做功 − 轴承耗散 */
+  function energyPairs(rows) {
+    const out = [];
+    for (const g of group(rows)) for (let i = 1; i < g.length; i++) {
+      const a = g[i - 1], b = g[i], dKE = b.KE - a.KE, dW = b.W - a.W, dF = b.Efric - a.Efric;
+      out.push({ series: a.series, r1: a.r, r2: b.r, dKE, dW, dF, resid: dKE - (dW - dF) });
+    }
+    return out;
+  }
+
+  /** 落环实验：每一轮取落环前最后一个有效点和落环后第一个有效点，检验守恒并对比理论 */
+  function ringPairs(rows) {
+    const out = [];
+    for (const g of group(rows)) {
+      const bef = g.filter(r => !r.ring).pop(), aft = g.find(r => r.ring);
+      if (!bef || !aft) continue;
+      const I2 = bef.I + aft.Iring, w2th = bef.L / I2;
+      out.push({ series: g[0].series, I1: bef.I, w1: bef.omega, L1: bef.L, KE1: bef.KE, Iring: aft.Iring,
+        I2, w2th, w2: aft.omega, L2: aft.L, KE2: aft.KE, dev: rel(aft.L, bef.L), wDev: rel(aft.omega, w2th),
+        dKE: aft.KE - bef.KE, lossTh: bef.L * bef.L / 2 * (1 / bef.I - 1 / I2) });
+    }
+    return out;
+  }
+
+  /** 摩擦力矩：恒定力矩下 ω 随时间线性减小，斜率 k 满足 τ = −I·k */
+  function frictionFit(rows) {
+    const g = pickSeries(rows);
+    if (!g || g.length < 2 || g[0].ring) return null;
+    const f = U.linreg(g.map(r => [r.tm - r.t0, r.omega]));
+    if (!f) return null;
+    return { series: g[0].series, n: f.n, k: f.k, b: f.b, r2: f.r2, I: g[0].I, tau: -f.k * g[0].I, tauSet: g[0].friction,
+      pts: g.map(r => [r.tm - r.t0, r.omega]) };
+  }
+
+  /** 冲量矩修正：有摩擦时 ΔL 应等于 −τΔt；修正后各点的 L + τΔt 应回到同一值 */
+  function impulse(rows) {
+    const out = [];
+    for (const g of group(rows)) {
+      if (!(g[0].friction > 0)) continue;
+      for (let i = 1; i < g.length; i++) {
+        const a = g[i - 1], b = g[i], dt = b.tm - a.tm, dL = b.L - a.L, dLth = -a.friction * dt;
+        out.push({ series: a.series, dt, dL, dLth, dev: rel(dL, dLth), devRaw: Math.abs(dL) / a.L,
+          devCorr: rel(b.L - dLth, a.L) });
+      }
+    }
+    return out;
+  }
+
+  return { usable, lStats, spread, fitPull, energyPairs, ringPairs, frictionFit, impulse };
+})();
+</script>
+
+<script id="mod-kb">
+/* ========== 领域知识库 ==========
+ * 每个条目：id、标题 t、关键词 kw（含常见的同义说法，供检索匹配）、答案 a（字符串或函数）。
+ * 答案是函数时可以读取当前实验状态，把"此刻的数据"带进回答里，而不是只会背定义。
+ */
+const KB = (() => {
+  const f = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+  /** 当前实验状态的一句话摘要 */
+  function live(c) {
+    const s = c && c.sim;
+    if (!s) return '';
+    return `\n【当前实验】r = ${f(s.r, 2)} m，I = ${f(Physics.inertia(s), 2)} kg·m²，ω = ${f(s.omega, 3)} rad/s，L = ${f(s.L, 3)} kg·m²/s，E_k = ${f(Physics.KE(s), 2)} J。`;
+  }
+  const E = [
+    { id: 'L-def', t: '角动量的定义', kw: ['什么是角动量', '角动量是什么', '角动量定义', '角动量的定义', '定义角动量', '角动量怎么算', '角动量公式', '角动量的单位', '角动量单位', '角动量怎么求', 'l=iω', 'l=iw', '角动量怎么表示'],
+      a: c => `刚体绕固定轴转动时，对转轴的角动量 L = Iω：转动惯量与角速度的乘积，单位 kg·m²/s。\n它是矢量，方向沿转轴，由右手定则确定（四指顺着转动方向弯曲，拇指指向 L）。\n可以把它理解成"转动的多少"，与平动里的动量 p = mv 相对应。` + live(c) },
+
+    { id: 'I-def', t: '转动惯量', kw: ['什么是转动惯量', '转动惯量是什么', '转动惯量定义', '转动惯量的定义', '转动惯量怎么算', '转动惯量公式', '转动惯量的单位', '转动惯量的物理意义', '什么是i', '转动惯量的意义', '转动惯量与什么有关'],
+      a: c => `转动惯量 I = Σmᵢrᵢ² 描述刚体转动惯性的大小：不仅跟质量有关，还取决于质量相对转轴的分布——离轴越远贡献越大（平方关系）。\n本实验中 I(r) = I₀ + 2mr²：I₀ 是转台与人体（不含哑铃）的固有部分，2mr² 是一对哑铃。\n所以把哑铃收近转轴，I 会迅速减小。` + live(c) },
+
+    { id: 'L-cons', t: '角动量守恒定律与条件', kw: ['角动量守恒定律', '角动量守恒的条件', '守恒条件', '守恒的条件', '角动量守恒条件', '角动量什么时候守恒', '什么情况下守恒', '角动量守恒的内容', '为什么角动量守恒', '角动量守恒', '守恒定律', '角动量守恒的适用条件', '角动量守恒的条件是什么', '为什么守恒'],
+      a: () => `角动量定理：合外力矩等于角动量的时间变化率，M = dL/dt，即 ΔL = MΔt。\n当系统对某轴所受合外力矩为零时，角动量守恒：L = Iω = 常量。\n本实验的转台绕竖直轴转动，重力与轴承的支持力都通过转轴（或平行于轴），对轴的力矩为零；理想轴承没有摩擦力矩，所以 L 守恒。内力（人收臂的力、落环时的摩擦力）会在各部分之间转移角动量，但不改变总量。\n有摩擦力矩 τ 时 L 不再守恒，每秒减少 τ。` },
+
+    { id: 'pull-omega', t: '为什么收臂后转得更快', kw: ['为什么收臂', '收臂为什么', '收臂后', '为什么转得快', '为什么转得更快', '为什么变快', '为什么转速变快', '为什么角速度变大', '为什么转动变快', '转速变快', '转得更快', '花样滑冰', '滑冰运动员', '芭蕾', '茹科夫斯基', '转椅实验', '收臂转速'],
+      a: c => {
+        const s = c && c.sim; let eg = '';
+        if (s && s.omega > 1e-6 && s.r > 0.34) {
+          const q = Physics.pull(Physics.I0(s.p), s.p.m, s.r, 0.30, s.omega);
+          eg = `\n以当前状态为例：把哑铃从 ${f(s.r, 2)} m 收到 0.30 m，I 由 ${f(q.I1, 2)} 减到 ${f(q.I2, 2)} kg·m²，ω 将由 ${f(s.omega, 3)} 增大到 ${f(q.w2, 3)} rad/s，而 L = ${f(q.L, 3)} kg·m²/s 始终不变。`;
+        }
+        return `因为角动量守恒：L = Iω 不变，收臂使转动惯量 I 减小，于是 ω = L/I 必然增大。\n人并没有"让转台加速"，只是把质量移近了转轴——变快是守恒定律的结果。` + eg;
+      } },
+
+    { id: 'pull-energy', t: '收臂后动能为什么变大', kw: ['收臂后动能', '动能为什么变大', '动能为什么会变大', '动能为什么增加', '动能为什么会增加', '动能变大', '动能增加', '动能哪来的', '动能从哪来', '能量从哪里来', '能量从哪来', '能量守恒吗', '动能为什么不守恒', '为什么动能', '能量来源', '动能增大', '动能变大', '人做的功', '谁做的功', '能量怎么办', '多出来的能量'],
+      a: c => {
+        const s = c && c.sim; let eg = '';
+        if (s && s.W !== 0) eg = `\n【当前实验】本次转动以来人做功 W = ${f(Math.abs(s.W), 2)} J，动能变化 ΔE_k = ${f(Physics.KE(s) - s.KE0, 2)} J。`;
+        return `转动动能 E_k = ½Iω² = L²/2I。L 不变而 I 减小，所以 E_k 增大。\n多出来的能量来自人收臂时做的功：转动的哑铃有向外甩的趋势（转动参考系里的惯性离心力 mω²r），把它收回来必须克服这个力做功，W = ∫mω²r·dr，恰好等于 ΔE_k。\n注意：角动量守恒并不要求动能守恒——动能可以因内力做功而改变，角动量只会因外力矩而改变。` + eg;
+      } },
+
+    { id: 'gate', t: '光电门测角速度的原理', kw: ['光电门', '光电门原理', '周期怎么测', '怎么测角速度', '角速度怎么测', '挡光片', '周期', '怎么测周期', '计时器', 't=2π', '周期是怎', '测周期'],
+      a: c => {
+        const s = c && c.sim; let eg = '';
+        if (s && s.gate.T != null && s.omega > 1e-6) eg = `\n【当前实验】T = ${f(s.gate.T, 4)} s，ω = 2π/T = ${f(2 * Math.PI / s.gate.T, 4)} rad/s。`;
+        return `台缘固定着挡光片，每转一圈穿过一次光电门。计时器记录相邻两次挡光的时间间隔，即周期 T，于是 ω = 2π/T。计时器分辨率 0.1 ms。\n注意 T 反映的是刚过去那一圈的平均角速度；系统在变化（收臂、落环、刚脱开电机）时读数只是过渡值，所以要等稳定再记录。` + eg;
+      } },
+
+    { id: 'steady', t: '为什么要等读数稳定', kw: ['为什么要等', '刚启动', '马上记录', '等稳定', '稳定再记录', '读数不稳', '什么时候记录', '读数趋稳', '为什么不能马上记', '为什么变绿', '稳定时间', '多久稳定', '什么时候能记', '多久能稳定', '要等多久'],
+      a: () => `刚改变条件后的第一圈，挡光片是在"变速"过程中穿过光电门的，测到的周期只是一个平均值，不代表任何一个时刻的状态。\n要等上一整圈都没有扰动（计时器显示"读数稳定 ✓"）后，T 才对应稳定的 ω。\n刚启动时要等两圈：第一圈里还包含电机加速的尾巴。` },
+
+    { id: 'lin-fit', t: '线性化拟合 1/ω – r²', q: '线性化拟合的原理是什么', kw: ['线性化', '线性拟合', '拟合', '斜率有什么用', '1/ω', '为什么是直线', '拟合结果怎么看', '斜率', '截距', '斜率的意义', '截距的意义', '怎么拟合', '图像', '图线'],
+      a: c => {
+        const r = c && c.session && c.session.analysis && c.session.analysis.fit;
+        const eg = r ? `\n【你的拟合结果】斜率 k = ${f(r.k, 4)}，截距 b = ${f(r.b, 4)}，R² = ${f(r.r2, 5)} → L = 2m/k = ${f(r.L, 3)} kg·m²/s，I₀ = b·L = ${f(r.I0, 3)} kg·m²。` : '\n在「数据图表」页点「进行拟合」就能看到你自己的拟合直线。';
+        return `由 L = (I₀ + 2mr²)ω 两边取倒数：1/ω = I₀/L + (2m/L)·r²。\n所以 1/ω–r² 图是直线：斜率 k = 2m/L，即 L = 2m/k；截距 b = I₀/L，即 I₀ = bL。\n这叫"线性化"：把非线性关系变成直线，用最小二乘法一次求出两个物理量，比逐点比较更充分地利用了数据。` + eg;
+      } },
+
+    { id: 'drop-law', t: '落环：角动量守恒但动能减少', q: '落环过程角动量还守恒吗', kw: ['落环', '圆环落下', '环落到', '落环实验', '落环后', '环落下来', '放环', '落环为什么', '落环后角速度', '落环后转速'],
+      a: c => {
+        const s = c && c.sim; let eg = '';
+        if (s) eg = `\n【当前实验】圆环 I = ${f(Physics.IringEff(s.p), 4)} kg·m²；若现在落环（ω₁ = ${f(s.omega, 3)} rad/s，I₁ = ${f(Physics.inertia(s), 2)} kg·m²），ω₂ 将变为 ${f(Physics.drop(Physics.inertia(s), Physics.IringEff(s.p), s.omega).w2, 3)} rad/s。`;
+        return `圆环自由下落到转台上，触台后与台面打滑，摩擦力矩使环加速、台减速，直到两者同速。\n对"台 + 环"系统，这个摩擦力矩是内力矩，轴承无摩擦时外力矩为零 → 角动量守恒：I₁ω₁ = (I₁ + I环)ω₂，所以 ω₂ = I₁ω₁/(I₁ + I环)，转速变慢。\n但动能不守恒：E_k = L²/2I，I 变大，动能减少，ΔE_k = −½L²(1/I₁ − 1/I₂)，这部分能量在打滑中变成了热。` + eg;
+      } },
+
+    { id: 'drop-energy', t: '落环损失的动能去哪了', q: '落环以后损失的动能去哪了', kw: ['落环后动能', '落环能量', '落环动能', '环的能量', '打滑', '落环动能去哪', '能量损失', '动能减少', '动能去哪了', '损失的动能', '能量去哪', '减少的能量'],
+      a: () => `落环过程角动量守恒但动能减少，两者并不矛盾：角动量守恒只要求外力矩为零；动能可以因内力（环与台面间的滑动摩擦）做负功而减少。\nE_k = L²/2I：I 由 I₁ 增大到 I₂，动能缩小为原来的 I₁/I₂，损失的比例恰好是 I环/I₂。\n减少的动能变成环与台面摩擦产生的热（真实实验里环会微微发热）。` },
+
+    { id: 'parallel-axis', t: '平行轴定理与偏心落环', q: '平行轴定理和偏心落环有什么关系', kw: ['平行轴定理', '偏心', '偏距', '不对心', '没对准', '偏心落环', '落环偏距', '偏着落'],
+      a: c => {
+        const s = c && c.sim; let eg = '';
+        if (s) eg = `\n【当前实验】偏距 d = ${f(s.p.ringD, 2)} m，圆环的有效转动惯量 I环 = ½M(R₁²+R₂²) + Md² = ${f(Physics.IringEff(s.p), 4)} kg·m²。`;
+        return `平行轴定理：I = I_c + Md²，刚体对任意轴的转动惯量 = 对过质心的平行轴的转动惯量 + 质量 × 两轴间距的平方。\n圆环对心落下时绕自身对称轴转动，I = ½M(R₁² + R₂²)；若偏离转轴 d，再叠加 Md²，减速效果更强。\n可以在「实验参数」里选「落环偏距」试一试。` + eg;
+      } },
+
+    { id: 'friction', t: '轴承摩擦力矩的影响', q: '轴承摩擦会有什么影响', kw: ['摩擦', '摩擦力矩', '轴承摩擦', '有摩擦', '摩擦的影响', '摩擦会怎样', '摩擦力矩的影响', '阻力矩', '摩擦会导致'],
+      a: c => {
+        const s = c && c.sim; let eg = '';
+        if (s && s.p.friction > 0) eg = `\n【当前实验】τ = ${f(s.p.friction, 3)} N·m：每秒角动量减少 ${f(s.p.friction, 3)} kg·m²/s，${s.omega > 1e-6 ? `按现在的转速还能转 ${f(Physics.inertia(s) * s.omega / s.p.friction, 0)} s` : '转台已静止'}。`;
+        return `轴承摩擦力矩 τ 是外力矩，角动量不再守恒：dL/dt = −τ，所以 L 随时间线性减小，ΔL = −τΔt，ω 也线性减小。\n恒定力矩下转台是匀减速，停下时间 t = Iω₀/τ。\n可以用「冲量矩」修正：L + τΔt 仍回到初值。` + eg;
+      } },
+
+    { id: 'friction-measure', t: '怎样测摩擦力矩', kw: ['怎么测摩擦', '测摩擦力矩', '如何测摩擦', '摩擦力矩怎么求', '求摩擦力矩', '测摩擦', '摩擦力矩怎么测', '摩擦探究'],
+      a: () => `让系统在哑铃不动的情况下自由转动，每隔几秒记录一次 ω。恒定力矩下 ω–t 是一条直线，斜率 k = dω/dt = −τ/I，所以 τ = −I·k。\n这正是「摩擦探究」任务的做法；测出 τ 以后，就能用冲量矩修正其他实验的数据。` },
+
+    { id: 'impulse', t: '冲量矩与修正', q: '冲量矩修正是什么意思', kw: ['冲量矩', '角冲量', '冲量', '修正', 'τΔt', '角动量定理的应用', '怎么修正'],
+      a: () => `冲量矩 = 力矩 × 作用时间 = ΔL。有摩擦时对两个时刻列角动量定理：L₂ − L₁ = −τ(t₂ − t₁)。\n反过来用：L₂ + τΔt 应该等于 L₁。如果修正后各点的 L 回到同一值，就说明角动量的减少完全由摩擦解释。` },
+
+    { id: 'release', t: '松手以后会怎样', kw: ['松手', '松手会', '放开', '扔掉', '抛出', '丢掉哑铃', '把哑铃扔', '松开手', '扔出去', '甩出去会'],
+      a: () => `如果人突然松手，哑铃沿切线方向飞出，带走它自己那份角动量 2mr²ω；人和转台剩下的角动量是 I₀ω，所以人的角速度不变——既不变快也不变慢。\n容易错在想"I 变小了所以 ω 变大"：那是哑铃还在手里的情形。松手之后人与哑铃之间没有相互作用，各自保持自己的角动量。` },
+
+    { id: 'control', t: '控制变量：为什么要用同一轮数据', kw: ['控制变量', '控制变量法', '为什么要同一轮', '同一轮', '为什么要一轮', '为什么要重新启动', '变量', '能不能一起用', '混在一起'],
+      a: () => `研究 ω 与 r 的关系时，L 必须固定：只有在同一次启动后的同一轮里连续改变 r，L 才相同。\n如果每换一个半径就重新启动一次，各轮的初始角动量可能不同，数据就不能放在一起拟合。\n同理，比较不同哑铃质量的影响时，也要保持其他条件不变。` },
+
+    { id: 'centrifugal', t: '离心趋势与做功', kw: ['离心', '离心力', '惯性离心力', '向心力', '为什么往外甩', '甩出去', '离心现象', '往外甩'],
+      a: () => `在随转台转动的参考系里，哑铃受到惯性离心力 mω²r，方向沿半径向外，所以转得越快、离轴越远，越难握住。人收臂就是克服它做功，这是动能增加的来源。\n在惯性系里看没有离心力：是手对哑铃向内的力把哑铃"拉"回来，这个力在哑铃向内移动时做正功。` },
+
+    { id: 'error', t: '误差来源', kw: ['误差', '误差来源', '误差来自', '误差从哪', '误差分析', '为什么有偏差', '不准确', '偏差', '系统误差', '改进', '误差怎么办'],
+      a: () => `真实实验中主要有三类误差：① 计时误差——光电门分辨率与挡光片宽度；② 半径读数误差——哑铃质心位置难以精确对准刻度；③ 轴承摩擦——使 L 缓慢减小，时间越长偏差越大。\n本仿真里前两项被压缩到很小（计时分辨率 0.1 ms），所以打开「轴承摩擦」是体会系统误差最直接的方式。` },
+
+    { id: 'applications', t: '角动量守恒在身边的例子', kw: ['应用', '生活', '实际应用', '有什么应用', '例子', '跳水', '体操', '直升机', '猫', '地球', '冰盖', '自转', '生活中的'],
+      a: () => `花样滑冰与跳水运动员收臂加快旋转；猫下落时转动身体调整落地姿态；直升机需要尾桨抵消旋翼的角动量；地球两极冰盖融化后海水向赤道集中，转动惯量增大，自转变慢。\n共同点：外力矩可忽略时，改变质量分布只能在 I 与 ω 之间"交换"，L 不变。` },
+
+    { id: 'vector', t: '角动量的方向', kw: ['矢量', '是矢量', '矢量吗', '方向', '角动量方向', '右手定则', '反向', '正负', '符号', '角动量的方向'],
+      a: () => `角动量是矢量，L 沿转轴方向，由右手定则确定：四指顺着转动方向弯曲，拇指指向 L。本实验规定俯视逆时针为正。\n所以"角动量守恒"是针对某个轴而言的；两个反向转动的物体，角动量要按正负相加减。` },
+
+    { id: 'energy-vs-L', t: '角动量守恒，动能为什么不守恒', kw: ['角动量守恒动能', '动能守恒吗', '机械能守恒吗', '机械能', '动能和角动量', '为什么角动量守恒', '为什么角动量不变', '不矛盾', '两个守恒'],
+      a: () => `每个守恒定律都有自己的条件：动量守恒要求合外力为零，角动量守恒要求合外力矩为零，机械能守恒要求外力和非保守内力不做功。\n收臂时人做了功（非保守内力做功），机械能不守恒；但这些力对转轴的力矩为零，角动量守恒。两个结论互不矛盾。` },
+
+    { id: 'superposition', t: '转动惯量的叠加与 I₀', kw: ['叠加', '总转动惯量', '转动惯量相加', '组合体', '转动惯量怎么变', '固有', 'i0', 'i₀', '实验者', '人体', '下台', '上台'],
+      a: c => `同一根轴上各部分的转动惯量可以直接相加。本实验 I = I₀ + 2mr²（落环后再加 I环）：I₀ = 转台 0.70 + 人体 1.30 = 2.00 kg·m²，哑铃每只贡献 mr²。\n可以在「实验参数」里让实验者下台（此时 I₀ 只剩 0.70），对比固有转动惯量的影响。` + live(c) },
+
+    { id: 'mass-effect', t: '哑铃质量的影响', kw: ['哑铃质量', '越重', '越明显', '质量越大', '质量的影响', '换哑铃', '更重的哑铃', '质量大小', '质量有关系', '为什么要用哑铃', '换个质量', '质量加倍'],
+      a: () => `哑铃越重，它在总转动惯量中的占比 2mr²/(I₀ + 2mr²) 越大，收臂时 I 缩小的比例越大，角速度放大倍数 I₁/I₂ 越明显。\n但放大倍数只取决于收臂前后的转动惯量之比，与初始转得多快无关。\n想看具体数字？问我"对比 1 kg、2 kg、4 kg 哑铃的放大倍数"。` },
+
+    { id: 'sim', t: '仿真是怎样实现的', q: '这仿真是真的物理计算吗', kw: ['仿真原理', '物理计算', '真的物理', '怎么仿真', '数值积分', '物理引擎', '怎么实现的', '仿真模型', '模型假设', '仿真怎么做的', '程序怎么算', '是动画吗', '是真的物理吗'],
+      a: () => `物理引擎以角动量为状态量，按角动量定理 dL = M·dt 逐步推进（每秒约 480 步），再由 ω = L/I 得到角速度，同时按 E_k = L²/2I 逐项记账能量。所以画面上的"变快"是守恒定律算出来的结果，而不是预先画好的动画。\n模型假设：哑铃视为质点、沿径向准静态移动、轴承为恒定摩擦力矩、落环打滑为恒定的滑动摩擦力矩。` },
+
+    { id: 'brake', t: '制动', q: '制动的时候角动量去哪了', kw: ['制动', '刹车', '怎么停', '停下来', '制动力矩', '让它停', '角动量去哪'],
+      a: () => `制动器对转轴施加恒定的反向力矩，角动量线性减小到零。制动时外力矩很大，角动量不守恒——减小的角动量对应闸瓦与转轴摩擦生热。\n所以"制动后再启动"就是全新的一轮实验，角动量会被电机重新设定。` },
+
+    { id: 'sensor', t: '手机陀螺仪真实实验', kw: ['陀螺仪', '手机传感器', '传感器', '真实实验', '真机', '手机测', '真实验证'],
+      a: () => `「传感器」页可以调用手机陀螺仪做一次真实的角动量实验：坐在转椅上抱着手机，按住「收臂」把双臂收紧，陀螺仪会测到角速度变大。\nL 由人体模型估算的转动惯量乘以实测 ω 得到，转椅的摩擦会使它缓慢减小。浏览器只在 HTTPS（或本机）下允许访问传感器。` },
+
+    { id: 'stop-time', t: '转台能转多久', kw: ['多久停下', '停下的时间', '什么时候停', '能转多久', '转多久', '会停吗', '一直转', '转下去'],
+      a: c => {
+        const s = c && c.sim;
+        if (s && s.p.friction > 0 && s.omega > 1e-6) return `按恒定摩擦力矩 τ = ${f(s.p.friction, 3)} N·m，从现在的 ω = ${f(s.omega, 3)} rad/s 到停下还需要 t = Iω/τ ≈ ${f(Physics.inertia(s) * s.omega / s.p.friction, 0)} s。`;
+        return s && s.p.friction > 0 ? `当前摩擦力矩 τ = ${f(s.p.friction, 3)} N·m；启动后转台会匀减速，停下时间 t = Iω₀/τ。` : '理想轴承没有摩擦力矩，转台一旦转起来就不会停；想看它慢慢停下，可以把「轴承摩擦力矩」设为 0.03 或 0.08 N·m。';
+      } },
+
+    { id: 'omega-ratio', t: '角速度放大倍数', kw: ['放大倍数', '变快多少', '几倍', '转速比', '角速度之比', '变快几倍', '增大几倍', '快多少'],
+      a: () => `ω₂/ω₁ = I₁/I₂ = (I₀ + 2mr₁²)/(I₀ + 2mr₂²)，只取决于收臂前后的转动惯量之比。\n想比较不同质量或半径下的倍数，可以让我"做对照实验"。` },
+
+    { id: 'KE', t: '转动动能', kw: ['转动动能', '动能公式', 'ek', 'eₖ', '动能的定义', '动能怎么算', '什么是转动动能', '动能的表达式'],
+      a: () => `转动动能 E_k = ½Iω²。用角动量表示为 E_k = L²/2I：L 不变时，动能与 I 成反比——这是理解"收臂变快"与"落环变慢"中能量变化的关键式子。` },
+
+    { id: 'torque', t: '力矩', kw: ['力矩', '什么是力矩', '力矩是什么', '力矩的定义', '力矩怎么算', '外力矩', '合外力矩', '力臂'],
+      a: () => `力矩 M = r × F：力对转轴的转动效果，等于力乘以力臂。角动量定理 M = dL/dt 是转动版的牛顿第二定律。\n本实验中重力、轴承支持力都通过转轴，力臂为零，不产生力矩；只有轴承摩擦与制动器提供外力矩。` },
+
+    { id: 'L-vs-p', t: '角动量与动量的区别', kw: ['动量', '角动量和动量', '动量的区别', '角动量与动量', '区别', '动量是什么'],
+      a: () => `动量 p = mv 描述平动，角动量 L = Iω 描述转动，二者都是矢量，也各有自己的守恒定律。质点做圆周运动时 L = mvr。\n一个系统可以总动量为零而角动量不为零，例如两个反向绕转的小球。` },
+
+    { id: 'inertia-R', t: '质量分布：离轴越远越难转', kw: ['离轴越远', '质量分布', '分布', '平方关系', '距离的影响', '半径的影响', 'r的平方'],
+      a: () => `I = Σmr² 中 r 是平方项：哑铃到轴的距离加倍，它对 I 的贡献就变成 4 倍。所以手臂伸长比换一个稍重的哑铃效果更明显。\n这也是收臂时 ω 变化明显的原因：r 从 0.55 m 缩到 0.25 m，mr² 缩小到约五分之一。` },
+  ];
+  return { E, live };
+})();
+</script>
+
+<script id="mod-ai">
+/* ========== AI 助手引擎（纯计算，不依赖 DOM） ==========
+ * 设计思路——"轻量内核，大模型可选"：
+ *  1. 意图识别：规则（正则 + 词典）把输入分到 命令 / 设参 / 诊断 / 对照实验 / 知识问答 等意图；
+ *  2. 知识问答：本地知识库检索（关键词加权 + 字符二元组相似度），毫秒级、离线可用；
+ *  3. 诊断：规则引擎读取"当前实验状态 + 已记录数据"，按 提示 / 引导 / 讲解 三级给反馈；
+ *  4. 引导：根据任务进度给出下一步建议；
+ *  5. 大模型：仅在用户配置后接管开放式问答，输入是压缩过的实验上下文（几百字）。
+ * 界面层通过一个上下文对象 c 调用本模块：{ sim, rows, task, series, session, set, actions }。
+ */
+const AI = (() => {
+  const P = Physics, TAU = Math.PI * 2;
+  const f = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+  const TASK = { arm: '收臂实验', ring: '落环实验', friction: '摩擦探究' };
+  const HELP = ['角动量守恒的条件', '为什么收臂后转得更快', '如果哑铃质量加倍会怎样', '演示收臂实验', '下一步做什么'];
+  const INTRO = {
+    arm: '任务①「收臂实验」：启动后，在同一轮里依次把哑铃收到几个不同半径（如 0.55 → 0.45 → 0.35 → 0.25 m），每个位置等读数稳定后点「记录」。至少 3 个点，半径范围拉得越开越好。',
+    ring: '任务②「落环实验」：启动后先记录一个"落环前"的数据点，再点「↓ 落环」，等环与台面同步、读数变绿后记录"落环后"的点。',
+    friction: '任务③「摩擦探究」：先在「实验参数」里选一个非零的轴承摩擦力矩（转台静止时才能改），启动后保持哑铃不动，每隔 5–10 秒记录一次，至少 4 个点，用来拟合 ω–t 求摩擦力矩。',
+  };
+
+  /** 文本归一化：小写、去标点与空格、全角数字转半角（数字之间的小数点保留） */
+  function norm(t) {
+    return String(t).toLowerCase()
+      .replace(/[０-９．]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/(\d)\.(\d)/g, '$1\u0000$2')
+      .replace(/[\s，。、；：？！,.!?;:“”"'‘’()（）[\]【】<>《》·~]/g, '')
+      .replace(/\u0000/g, '.');
+  }
+
+  /** 当前实验状态的快照——AI 看到的"仪表盘" */
+  function snap(c) {
+    const s = c.sim, Ir = P.IringEff(s.p);
+    return {
+      mode: s.mode, r: s.r, rT: s.rT, m: s.p.m, person: !!s.p.person, omega: s.omega, L: s.L,
+      I: P.inertia(s), I0: P.I0(s.p), KE: P.KE(s), tau: s.p.friction, omega0: s.p.omega0,
+      ring: s.ring.st, ringM: s.p.ringM, ringD: s.p.ringD, Iring: Ir,
+      T: s.gate.T != null && s.omega > 1e-6 ? s.gate.T : null,     // 停下后旧读数不再有效
+      status: P.readingStatus(s), W: s.W,
+    };
+  }
+  const mine = c => c.rows.filter(r => r.actor !== 'ai');
+
+  /** 三级反馈：提示（只说现象，让他自己查）/ 引导（说查什么、怎么验证）/ 讲解（给出完整原因） */
+  function lv(c, o) {
+    const k = (c.set && c.set.level) || 'guide';
+    if (k === 'hint') return `${o.obs}\n想一想：${o.check}`;
+    if (k === 'explain') return `${o.obs}\n原因：${o.why}\n${o.fix}`;
+    return `${o.obs}\n建议检查：${o.check}\n${o.fix}`;
+  }
+
+  /* ---------- 知识检索 ---------- */
+  const grams = t => { const o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
+  /** 字符二元组相似度，用来兜住关键词没覆盖到的同义说法 */
+  function sim(a, b) {
+    const A = grams(a), B = grams(b);
+    if (!A.size || !B.size) return 0;
+    let n = 0;
+    for (const x of A) if (B.has(x)) n++;
+    return n / Math.min(A.size, B.size);
+  }
+  /** 知识库检索：命中关键词按"长度的平方"加权，返回按得分降序的条目 */
+  function retrieve(q, n = 3) {
+    return KB.E.map(e => {
+      let sc = 0;
+      for (const k of [e.n || (e.n = norm(e.t))].concat(e.kw)) if (q.includes(k)) sc += k.length * k.length;
+      return { e, sc: sc + 5 * sim(q, e.t + e.kw.join('')) };
+    }).sort((a, b) => b.sc - a.sc).slice(0, n);
+  }
+  const entry = id => KB.E.find(e => e.id === id);
+  /** 与某条目最相关的两个问题，作为快捷提问 */
+  function related(e) {
+    return KB.E.filter(o => o !== e)
+      .map(o => ({ o, s: sim(e.t, o.t + o.kw.join('')) + sim(o.t, e.kw.join('')) }))
+      .sort((a, b) => b.s - a.s).slice(0, 2).map(x => x.o.q || x.o.t);
+  }
+  const fallback = r => `这个问题超出了我的本地知识库——我是"规则 + 检索"的轻量助手，不联网。你可能想问：\n${r.map(x => '· ' + (x.e.q || x.e.t)).join('\n')}\n点下方的快捷提问就能直接问。`;
+
+  /* ---------- 意图识别 ---------- */
+  /** 把输入分到某个意图。命令、设参、任务切换只返回意图，由界面层执行 */
+  function classify(raw, c) {
+    const q = norm(raw);
+    const N = '(\\d+(?:\\.\\d+)?)', num = re => { const m = q.match(re); return m ? +m[1] : null; };
+    const iff = /如果|假如|要是|假设|若是/.test(q);
+    const short = q.length <= 12;                       // 命令都很短，长句更像提问                       // "如果……"是对照实验，不是命令
+    const isQ = /^(怎么|如何|为什么|为啥|什么|哪些|哪里|哪个|是不是|能否|可以吗|能吗)/.test(q) || /有什么用|是什么|怎么|如何|为什么|去哪|[哪吗呢]$/.test(q);
+    if (/^(你好|您好|hi|hello|嗨|哈喽|在吗)/.test(q)) return { intent: 'greet' };
+    if (/谢谢|感谢|thank|辛苦了/.test(q)) return { intent: 'thanks' };
+    if (/你能做什么|会什么|有什么功能|怎么用|使用说明|帮助|指令|能干嘛|可以做什么|怎么玩|操作说明/.test(q) && !/落环|收臂|摩擦/.test(q)) return { intent: 'help' };
+    if (isQ && /怎么做|如何做|步骤|流程|怎样做/.test(q)) return { intent: 'howto', task: { 收臂: 'arm', 落环: 'ring', 摩擦: 'friction' }[(q.match(/(收臂|落环|摩擦)/) || [])[1]] || null };
+    const tm = q.match(/(?:切换|切到|换到|换|转到|进入|开始做|去做|做|进行|下一个)(?:一下|一个|这个)?(?:任务|实验|探究)?(收臂|落环|摩擦)/);
+    if (tm && !iff && !isQ) return { intent: 'task', task: { 收臂: 'arm', 落环: 'ring', 摩擦: 'friction' }[tm[1]] };
+
+    if (!iff && !isQ) {                                                  // —— 演示 / 设定参数 / 命令 ——
+      if (/演示|做给我看|你来(?:做|操作)|自动(?:做|操作|演示)|帮我(?:做|操作|演示)/.test(q)) return { intent: 'demo', of: (q.match(/(收臂|落环|摩擦)/) || [])[1] || null };
+      if (/质量(?:加倍|翻倍|变成两倍|变为两倍|乘二|乘2|×2)/.test(q)) return { intent: 'set', k: 'm', mul: 2 };
+      const m = num(new RegExp('(?:哑铃)?质量(?:每只|每个|一只)?(?:设为|设成|设置成|设置|调成|调为|调到|改为|改成|变成|变为|换成|改|设定|取|=|是|为|到)?' + N + '(?:kg|千克|公斤)?'));
+      if (m != null) return { intent: 'set', k: 'm', v: m };
+      const r = num(new RegExp('(?:半径|r|距离)(?:设为|设成|设置|调成|调为|调到|改为|改成|变成|变为|移到|移动到|=|是|为|到)?' + N + '(?:m|米)?')) ?? num(new RegExp('收到' + N + '(?:m|米)?'));
+      if (r != null && /半径|收到|收臂到|^r/.test(q)) return { intent: 'set', k: 'r', v: r };
+      const w0 = num(new RegExp('(?:预设|初始|启动|电机)?角速度(?:设为|设成|设置|调成|改为|改成|=|是|为)?' + N + '(?:rad/s)?'));
+      if (w0 != null && /预设|初始|启动|电机|设为|设成|设置|调成|改为/.test(q)) return { intent: 'set', k: 'omega0', v: w0 };
+      const tau = num(new RegExp('摩擦(?:力矩)?(?:设为|设成|设置|调成|改为|改成|=|为|取)?' + N + '(?:n·m|nm)?'));
+      if (tau != null) return { intent: 'set', k: 'friction', v: tau };
+      if (/(?:开|加|打开|开启|启用|加上|给)(?:上)?摩擦|有摩擦/.test(q) && !/不要|别/.test(q)) return { intent: 'set', k: 'friction', v: 0.03 };
+      if (/关(?:闭|掉|了)?摩擦|去掉摩擦|不要摩擦|消除摩擦|无摩擦|撤掉摩擦|没摩擦/.test(q)) return { intent: 'set', k: 'friction', v: 0 };
+      if (/实验者?(?:下台|下去|离开|离台|不在台)/.test(q)) return { intent: 'set', k: 'person', v: 0 };
+      if (/实验者?(?:上台|回来|回到台|站上|在台)/.test(q)) return { intent: 'set', k: 'person', v: 1 };
+      for (const x of q.matchAll(/(环(?:的)?)?质量(?:设为|设成|设置|改成|改为|=|为)?(\d+(?:\.\d+)?)/g)) if (x[1]) return { intent: 'set', k: 'ringM', v: +x[2] };
+      const rd = num(new RegExp('(?:偏距|偏心)(?:落环)?(?:设为|设成|设置|改成|改为|=|为|到)?' + N + '(?:m|米|cm|厘米)?'));
+      if (rd != null) return { intent: 'set', k: 'ringD', v: rd };
+
+      if (short && /记录|记下|记一个|记一下|记下来|保存(?:这个|当前)?数据|存(?:一个|数据)/.test(q)) return { intent: 'cmd', cmd: 'record' };
+      if (short && /落环|放下(?:圆)?环|释放(?:圆)?环|把环(?:放|丢|扔)|环放下来/.test(q)) return { intent: 'cmd', cmd: 'drop' };
+      if (short && /复位|重置|重新开始|重来|清零/.test(q)) return { intent: 'cmd', cmd: 'reset' };
+      if (short && /清空|删除.*数据|删掉.*数据|删除记录|清掉/.test(q)) return { intent: 'cmd', cmd: 'clear' };
+      if (short && /制动|刹车|停下来|停下|停止|让它停|^停$/.test(q)) return { intent: 'cmd', cmd: 'brake' };
+      if (short && /启动|开始转动|开始转|转起来|开动|电机启动|开始吧|^开始$/.test(q)) return { intent: 'cmd', cmd: 'start' };
+      if (short && /生成.*报告|评估报告|打分|给我.*报告|^报告$/.test(q)) return { intent: 'cmd', cmd: 'report' };
+      if (short && /拟合|线性化|核算|能量分析|理论计算|守恒检验|修正|计算一下|算一下|分析一下|分析数据/.test(q)) return { intent: 'cmd', cmd: 'analyze' };
+    }
+    if (/演示|做给我看|你来(?:做|操作)|自动(?:做|操作|演示)|帮我(?:做|操作)/.test(q)) return { intent: 'demo', of: (q.match(/(收臂|落环|摩擦)/) || [])[1] || null };
+    if (/怎么样|状态|情况|体检|检查一下|看看现在|正常吗|对不对|有没有问题|如何了/.test(q) && !iff) return { intent: 'status' };
+    if (/提示|下一步|该做什么|怎么办|怎么做|卡住|求助|帮帮我|引导|建议|接下来/.test(q)) return { intent: 'hint' };
+    if (/为什么|为啥|怎么会|什么原因|原因/.test(q) || (/(角动量|转速|角速度|动能|数据|读数)/.test(q) && /(变小|减少|不守恒|不对|变了|少了|降了|不准|有问题|变大|增加)/.test(q))) return { intent: 'why' };
+    if (iff || (/(对比|比较|分别|不同)/.test(q) && /(质量|半径|哑铃|摩擦|环|偏|角速度|转速)/.test(q))) return { intent: 'whatif' };
+    return { intent: 'kb' };
+  }
+
+  /* ---------- 规则诊断：操作问题的三级反馈 ---------- */
+  const ISSUE = {
+    unsteady: o => ({ obs: `这条读数不可靠：T = ${f(o.T, 4)} s 是"刚过去那一圈"的平均值，而那一圈里系统还在变化。`,
+      check: '看计时器下方的状态提示，它变绿了吗？',
+      why: '光电门测的是相邻两次挡光的时间间隔。臂在动、环在打滑、电机刚脱开时，这一圈是变速的，平均周期不代表任何一个时刻的状态。',
+      fix: '等状态显示「读数稳定 ✓」再点「记录」。' }),
+    noReading: () => ({ obs: '转台没有转动，光电门没有读数。', check: '转台现在是静止的吗？', why: '挡光片不经过光电门，计时器就没有周期读数。', fix: '先点「▶ 启动」。' }),
+    driving: () => ({ obs: '电机正在驱动转台，现在不是自由旋转。', check: '顶部的状态标签写的是什么？', why: '驱动阶段电机的力矩在不断改变角动量，这时的 ω 由电机决定，不能用来研究守恒。', fix: '等离合器分离（约 1.6 秒）、读数变绿后再记录。' }),
+    braking: () => ({ obs: '正在制动，转速在迅速下降。', check: '制动时转轴上有没有外力矩？', why: '制动器的力矩很大，角动量快速减小，这组数据不能用于守恒检验。', fix: '复位后重新启动，在自由旋转阶段记录。' }),
+    ringMoving: () => ({ obs: '圆环还在下落或与台面打滑，转速正在变化。', check: '环和台面现在是不是同一个转速？', why: '打滑期间环在加速、台在减速，光电门读到的是一个过渡值。', fix: '等环与台面同步、读数变绿后再记录。' }),
+    slow: o => ({ obs: `转速太低（ω = ${f(o.w, 3)} rad/s，低于 0.3），转一圈要二十秒以上。`, check: '一圈这么久，轴承摩擦在这期间会让 ω 改变多少？', why: '周期很长时，摩擦在一圈之内造成的减速更明显，而且读数滞后半圈，偏差被放大。', fix: '复位后用更高的预设角速度重新启动。' }),
+    drift: () => ({ obs: '这一圈里角速度的变化超出了摩擦能解释的范围。', check: '刚才是不是动过什么？', why: '转速在变化时，读数只是过渡值。', fix: '保持不动，等读数稳定再记录。' }),
+  };
+
+  /** "为什么……"：先用规则查现场（状态 + 数据），查不出来再查知识库 */
+  function diagnose(q, c) {
+    const z = snap(c), rows = mine(c), last = rows[rows.length - 1], on = re => re.test(q);
+    const say = e => ({ text: typeof e.a === 'function' ? e.a(c) : e.a, entry: e.id, chips: related(e) });
+    const issue = (rule, o) => { const r = ISSUE[rule]; return r ? { text: lv(c, r(o || {}, c)) } : null; };
+    const top = retrieve(q)[0];
+    if (top && top.sc >= 16) return say(top.e);        // 明确的知识点问题：直接查知识库
+    // ① 角动量"变了 / 不守恒"
+    if (on(/角动量|守恒/) && on(/变小|变大|减少|增加|不守恒|不对|变了|少了|降|增大/)) {
+      if (z.tau > 0) return { text: lv(c, {
+        obs: `观察到：数据里的角动量 L 确实在变小，因为轴承摩擦力矩 τ = ${z.tau} N·m。`,
+        check: '「实验参数」里的轴承摩擦力矩是多少？它对转轴来说是外力矩还是内力矩？',
+        why: `摩擦力矩是外力矩。由角动量定理 ΔL = −τΔt，L 随时间线性减小，每 10 秒减少 ${f(z.tau * 10, 3)} kg·m²/s。`,
+        fix: '验证方法：到「数据图表」点「冲量矩修正」，L + τΔt 应回到同一个值；或者关掉摩擦再做一轮对比。' }), entry: 'friction' };
+      const per = Data.lStats(rows), within = per.length ? Math.max(...per.map(x => x.spread)) : 0;
+      const Ls = rows.map(r => r.L), across = rows.length > 1 ? (Math.max(...Ls) - Math.min(...Ls)) / U.mean(Ls) : 0;
+      if (new Set(rows.map(r => r.series)).size >= 2 && within < 1e-3 && across > 5e-3) return { text: lv(c, {
+        obs: `每一轮内部 L 很一致（偏差 ${(within * 100).toFixed(3)}%），但把不同轮次的数据放在一起比较时，偏差达到 ${(across * 100).toFixed(2)}%。`,
+        check: '这些点是不是来自不同的轮次？各轮的初始角速度、初始半径一样吗？',
+        why: '每启动一次，电机都会重新设定角动量；初始 ω₀ 或起始半径不同，各轮的 L 就不同。守恒只保证"同一轮内"不变。',
+        fix: '只比较同一轮内的数据，或者保证每轮的初始条件完全相同。' }), entry: 'control' };
+      if (last && !last.valid) { const r = issue(last.issues[0], last); if (r) return r; }
+      const best = per.slice().sort((a, b) => a.spread - b.spread)[0];
+      return { text: `我核对了你的数据：${best ? `同一轮内 ${best.n} 个点的 L 最大相对偏差只有 ${(best.spread * 100).toFixed(3)}%` : '同一轮内还没有可比较的点'}——这么小的差别来自 0.1 ms 的计时分辨率，角动量是守恒的。\n${entry('L-cons').a()}`, entry: 'L-cons' };
+    }
+    // ② 转速变小
+    if (on(/转速|角速度|变慢|ω/) && on(/变小|变慢|减少|慢了|降|下降|低了/)) {
+      if (z.ring === 'coupled') {
+        const pr = Data.ringPairs(rows).pop();
+        return { text: `圆环落到台上后，系统对转轴的合外力矩仍为零，角动量守恒；但转动惯量增大了 I环 = ${f(z.Iring, 4)} kg·m²，所以 ω = L/I 减小。${pr ? `\n你的数据：落环前 ω₁ = ${f(pr.w1, 4)} rad/s，落环后 ω₂ = ${f(pr.w2, 4)} rad/s，理论值 ${f(pr.w2th, 4)} rad/s。` : ''}`, entry: 'drop-law', chips: related(entry('drop-law')) };
+      }
+      if (z.tau > 0 && z.omega > 1e-6) return { text: lv(c, {
+        obs: `转速确实在下降：当前 ω = ${f(z.omega, 3)} rad/s，轴承摩擦力矩 τ = ${z.tau} N·m。`,
+        check: '轴承摩擦力矩是外力矩还是内力矩？',
+        why: `由角动量定理 dL/dt = −τ，ω 以 τ/I ≈ ${f(z.tau / z.I, 4)} rad/s² 匀减速。`,
+        fix: '想研究守恒，把摩擦设为 0（需要先停下转台）；想研究摩擦，就到「摩擦探究」任务里测出 τ。' }), entry: 'friction' };
+      if (z.rT > z.r + 1e-3) return { text: `你在把哑铃往外移：I 增大而 L 不变，所以 ω = L/I 减小。这和收臂变快是同一个道理的两面。${c.set.level === 'hint' ? '\n想一想：这时动能是增大还是减少？人做的是正功还是负功？' : '\n这时动能减少：是哑铃"推开"你的手对外做了功。'}`, entry: 'pull-omega' };
+    }
+    // ③ 转速变大
+    if (on(/转速|角速度|变快|加快|ω/) && on(/变大|变快|加快|增大|增加/)) return say(entry('pull-omega'));
+    // ④ 动能
+    if (on(/动能|能量/)) return say(entry(z.ring === 'coupled' && on(/减少|变小|少|去哪|损失/) ? 'drop-energy' : 'pull-energy'));
+    // ⑤ 读数 / 数据
+    if (on(/读数|数据|记录|周期|计时|横线/)) {
+      if (z.omega <= 1e-6) return say(entry('gate'));
+      if (z.ring === 'falling' || z.ring === 'slipping') return issue('ringMoving');
+      if (z.mode === 'drive' || z.mode === 'brake') return issue(z.mode === 'drive' ? 'driving' : 'braking');
+      if (z.status === 'none') return { text: `转台刚开始转（ω = ${f(z.omega, 3)} rad/s），挡光片还没转满一圈，计时器还没有周期读数。
+再等两圈、读数变绿后就可以记录了。`, entry: 'gate' };
+      if (z.status === 'wait') return issue('unsteady', last || {});
+      if (last && !last.valid) { const r = issue(last.issues[0], last); if (r) return r; }
+      return top && top.sc >= 9 ? say(top.e) : say(entry('steady'));
+    }
+    // ⑥ 兜底：规则都没命中，再按较弱的关键词查知识库
+    return top && top.sc >= 6 ? say(top.e) : { text: fallback(retrieve(q)), llm: true };
+  }
+
+  /* ---------- 主动提示：在关键事件发生时给一句恰到好处的话 ---------- */
+  function armMsg(e, c) {
+    if (Math.abs(e.r - e.r0) < 1e-3) return null;
+    const k = (c.set && c.set.level) || 'guide', up = e.r < e.r0, dir = up ? '收到' : '移到';
+    if (k === 'hint') return `哑铃${dir} r = ${f(e.r, 2)} m，ω 由 ${f(e.omega0, 3)} 变为 ${f(e.omega, 3)} rad/s。\n想一想：L 和 E_k 各自怎么变了？等读数稳定后记下这个点，和上一点比一比。`;
+    if (k === 'explain') return `哑铃从 ${f(e.r0, 2)} ${dir} ${f(e.r, 2)} m：I 变为 ${f(P.inertia(c.sim), 2)} kg·m²，ω 由 ${f(e.omega0, 3)} ${up ? '增大' : '减小'}到 ${f(e.omega, 3)} rad/s；L 仍为 ${f(e.L, 3)} kg·m²/s，动能${up ? '增加' : '减少'} ${f(Math.abs(e.KE - e.ke0), 2)} J——${up ? '这是你收臂时克服离心趋势做的功。' : '这是哑铃"推开"你的手时对外做的功。'}`;
+    return `哑铃${dir} r = ${f(e.r, 2)} m：ω 由 ${f(e.omega0, 3)} 变为 ${f(e.omega, 3)} rad/s。\n看一眼读数：L 几乎没变，E_k 却变了 ${f(e.KE - e.ke0, 2)} J。等读数稳定后点「记录」，再换一个半径。`;
+  }
+  function recordMsg(row, c) {
+    if (!row.valid) { const r = ISSUE[row.issues[0]]; return r && { key: 'bad-' + row.issues[0], text: lv(c, r(row, c)) }; }
+    const cur = Data.usable(c.rows, c.task), first = cur.length <= 1;
+    if (!first && !(c.task === 'arm' && cur.length >= 3 && !(c.session.analysis || {}).fit)) return null;
+    let text = first ? `记录成功：T = ${f(row.T, 4)} s → ω = 2π/T = ${f(row.omega, 4)} rad/s；I = ${f(row.I, 3)} kg·m²，L = Iω = ${f(row.L, 4)} kg·m²/s。` : '';
+    if (c.task === 'arm' && cur.length >= 3 && !(c.session.analysis || {}).fit) text += `${text ? '\n' : ''}这一轮已有 ${cur.length} 个有效点，可以去「数据图表」点「进行拟合」了。`;
+    return text ? { key: 'ok' + (first ? '1' : 'x'), text } : null;
+  }
+
+  /** 事件 → 主动提示。返回 { key, text }，key 用来保证同一种提示只出现一次 */
+  function react(type, e, c) {
+    const z = snap(c);
+    switch (type) {
+      case 'release': return { key: 'release', text: '电机已脱开，转台开始自由旋转。光电门要等上一整圈没有扰动读数才可信——等 T 变绿（读数稳定 ✓）再点「记录」。' };
+      case 'arm-end': { const t = armMsg(e, c); return t && { key: 'arm', text: t }; }
+      case 'couple': return { key: 'couple', text: `圆环与转台同步了：ω 由 ${f(e.w0, 3)} 降到 ${f(e.omega, 3)} rad/s，角动量 L 仍是 ${f(e.L, 3)} kg·m²/s，动能损失 ${f(e.Eslip, 2)} J（变成了环与台面摩擦的热）。等读数变绿后记录"落环后"的数据点。` };
+      case 'record': return recordMsg(e, c);
+      case 'friction': return z.tau > 0
+        ? { key: 'tau' + z.tau, text: `轴承摩擦力矩已设为 τ = ${z.tau} N·m：这是外力矩，每秒角动量减少 ${z.tau} kg·m²/s，ω 会线性下降。` }
+        : { key: 'tau0', text: '已关闭轴承摩擦，回到理想情况：角动量将严格守恒。' };
+      case 'task': return { key: 'task-' + c.task, text: INTRO[c.task] };
+    }
+    return null;
+  }
+
+  /* ---------- 引导：下一步做什么 ---------- */
+  function next(c) {
+    const z = snap(c), an = c.session.analysis || {}, cur = Data.usable(c.rows, c.task);
+    const run = cur.filter(r => r.series === c.series);
+    const wait = '保持不动，等光电门读数变绿（读数稳定 ✓）。';
+    if (c.task === 'arm') {
+      if (z.omega <= 1e-6) return z.ring === 'coupled' ? '圆环还在台上，点「▶ 启动」会自动制动、复位并重新开始。' : '点击「▶ 启动」，让电机把转台带到预设角速度。';
+      if (z.mode === 'drive') return '电机正在驱动，等离合器分离（约 1.6 秒）。';
+      if (z.status !== 'ok') return (z.r !== z.rT ? '松开滑块，让哑铃停稳。' : '') + wait;
+      const n = new Set(run.map(r => r.r.toFixed(2))).size;
+      if (n < 3) return `拖动滑块改变哑铃半径 r，每到一个新位置等读数稳定后点「记录」。本轮已有 ${n} 个有效半径，至少需要 3 个（建议 0.55 → 0.45 → 0.35 → 0.25 m，范围越大拟合越准）。`;
+      if (!an.fit) return '数据够了：到「数据图表」点「进行拟合」，看 1/ω–r² 是不是一条直线。';
+      if (!an.energy) return '再点「能量核算」，核对动能的增加是否等于人做的功。';
+      return '收臂实验的分析已完成，可以切到「② 落环实验」继续。';
+    }
+    if (c.task === 'ring') {
+      if (z.omega <= 1e-6) return '点击「▶ 启动」。';
+      if (z.mode === 'drive') return '电机正在驱动，等离合器分离。';
+      if (z.ring === 'coupled') {
+        if (z.status !== 'ok') return '环已落稳，' + wait;
+        if (!run.some(r => r.ring)) return '现在点「记录」，记下"落环后"的数据点。';
+        if (!an.ring) return '到「数据图表」点「理论计算」，对比实测 ω₂ 与 I₁ω₁/(I₁ + I环)。';
+        if (!an.energy) return '再点「能量核算」，看损失了多少动能。';
+        return '本轮落环实验完成。点「▶ 启动」会自动复位并开始新的一轮，可以换个环的质量或偏距再试。';
+      }
+      if (z.ring === 'falling' || z.ring === 'slipping') return '圆环正在下落、打滑，等它和台面同步。';
+      if (z.status !== 'ok') return wait;
+      return run.some(r => !r.ring) ? (z.tau > 0 ? '注意：现在有轴承摩擦，L 会缓慢减小。可以继续落环，也可以停下转台后把摩擦设为 0。' : '现在点「↓ 落环」。') : '先点「记录」，记下"落环前"的数据点。';
+    }
+    if (!(z.tau > 0)) return z.omega > 1e-6 ? '先点「■ 制动」停下转台，才能修改轴承摩擦。' : '在「实验参数」里把轴承摩擦力矩设为 0.03 或 0.08 N·m。';
+    if (z.omega <= 1e-6) return '点击「▶ 启动」。';
+    if (z.mode === 'drive') return '电机正在驱动，等离合器分离。';
+    if (z.status !== 'ok') return wait;
+    const n = run.filter(r => !r.ring).length;
+    if (n < 4) return `保持哑铃不动，每隔 5–10 秒点一次「记录」，观察 ω 怎么衰减。本轮已有 ${n} 个点，至少需要 4 个。`;
+    if (!an.tau) return '到「数据图表」点「拟合 ω–t」，由斜率求摩擦力矩 τ = −I·k。';
+    if (!an.impulse) return '再点「冲量矩修正」，看 L + τΔt 是否回到同一个值。';
+    return '摩擦探究完成。可以回到「① 收臂实验」，开着摩擦再做一次收臂，看看数据会怎样。';
+  }
+
+  /** 现场体检：把仪表盘和潜在问题念一遍 */
+  function health(c) {
+    const z = snap(c), rows = mine(c), cur = Data.usable(c.rows, c.task), last = rows[rows.length - 1];
+    const line = [
+      `转台：${{ drive: '电机驱动中', brake: '制动中', free: z.omega > 1e-6 ? '自由旋转' : '静止' }[z.mode]}，ω = ${f(z.omega, 3)} rad/s，I = ${f(z.I, 2)} kg·m²，L = ${f(z.L, 3)} kg·m²/s，E_k = ${f(z.KE, 2)} J`,
+      `光电门：${z.T ? 'T = ' + f(z.T, 4) + ' s' : '无读数'}（${{ none: '等待转动', wait: '本圈受扰动，读数趋稳中', drift: '转速异常变化', ok: '读数稳定 ✓' }[z.status]}）`,
+      `当前任务：${TASK[c.task]}，有效数据 ${cur.length} 条${z.tau > 0 ? `；轴承摩擦 τ = ${z.tau} N·m` : ''}${z.ring !== 'loaded' ? '；圆环' + { falling: '下落中', slipping: '打滑中', coupled: '已在台上' }[z.ring] : ''}`,
+    ];
+    const warn = [];
+    if (z.omega > 0.02 && z.omega < P.OMEGA_MIN) warn.push('转速偏低、周期很长，建议重新启动');
+    if (last && !last.valid) warn.push(`最近一条记录无效（${({ noReading: '没有读数', driving: '电机还在驱动', braking: '正在制动', ringMoving: '环还在动', unsteady: '系统未稳定', slow: '转速太低', drift: '转速异常变化' })[last.issues[0]] || '读数不可靠'}），已标红，可以删掉`);
+    return line.join('\n') + (warn.length ? '\n需要注意：\n' + warn.map(w => '• ' + w).join('\n') : '\n一切正常。');
+  }
+
+  /* ---------- 对学生的分析结果做点评（计算之后的"AI 评估"） ---------- */
+  const pc = (a, b) => (Math.abs(b) < 1e-12 ? '—' : (Math.abs(a - b) / Math.abs(b) * 100).toFixed(2) + '%');
+  function comment(key, r) {
+    if (key === 'fit') {
+      if (!r || r.noMass) return '拟合需要同一轮内至少 2 个不同半径的有效点，而且哑铃质量不能为 0（否则 1/ω 与 r² 无关）。';
+      return `拟合完成：1/ω = ${f(r.b, 4)} + ${f(r.k, 4)}·r²，R² = ${f(r.r2, 5)}。\n` +
+        (r.r2 >= 0.999 ? '✓ 数据点几乎落在一条直线上，说明 L = (I₀ + 2mr²)ω 的模型与数据一致。\n' : `⚠ R² 只有 ${f(r.r2, 4)}，点偏离直线较远：是不是混入了不同轮次、或系统未稳定时记录的点？\n`) +
+        `由斜率：L = 2m/k = ${f(r.L, 3)} kg·m²/s（逐点计算的均值 ${f(r.Lmean, 4)}，相差 ${pc(r.L, r.Lmean)}）；由截距：I₀ = b·L = ${f(r.I0, 3)} kg·m²（标称值 ${f(r.I0n, 2)}，相差 ${pc(r.I0, r.I0n)}）。` +
+        (r.others > 0 ? `\n注意：只拟合了有效点最多的第 ${r.series} 轮，另有 ${r.others} 轮的数据没有参与。` : '');
+    }
+    if (key === 'energy') {
+      if (!r.length) return '能量核算需要同一轮内至少 2 个有效点。';
+      return r.map(e => `r ${f(e.r1, 2)} → ${f(e.r2, 2)} m：ΔE_k = ${f(e.dKE, 3)} J，人做功 W = ${f(e.dW, 3)} J，轴承耗散 ${f(e.dF, 3)} J`).join('\n') +
+        `\n${r.every(e => Math.abs(e.resid) < 0.02) ? '✓ 每一段都满足 ΔE_k = W − E_摩擦。' : '⚠ 有一段的 ΔE_k 与 W 对不上，检查这两个点是否有效。'}` +
+        (r.some(e => e.dKE > 0) ? '收臂时动能的增加，正是人克服离心趋势做的功。' : '') + (r.some(e => e.dKE < 0) ? '伸臂时动能减少，是人做了负功。' : '');
+    }
+    if (key === 'ring') {
+      if (!r.length) return '需要同一轮里"落环前"和"落环后"各至少一个有效点。';
+      return r.map(p => `第 ${p.series} 轮：落环前 ω₁ = ${f(p.w1, 4)} rad/s，实测 ω₂ = ${f(p.w2, 4)} rad/s；理论值 I₁ω₁/(I₁ + I环) = ${f(p.w2th, 4)} rad/s，偏差 ${pc(p.w2, p.w2th)}。角动量 ${f(p.L1, 4)} → ${f(p.L2, 4)} kg·m²/s，偏差 ${pc(p.L2, p.L1)}。`).join('\n') +
+        `\n${r.every(p => p.wDev < 0.01 && p.dev < 0.01) ? '✓ 角动量守恒，转速按转动惯量的比例减小，与理论一致。' : '⚠ 偏差偏大：确认落环后环已与台面同步、读数稳定再记录。'}`;
+    }
+    if (key === 'ringE') {
+      if (!r.length) return '需要完整的落环数据对。';
+      return r.map(p => `第 ${p.series} 轮：动能由 ${f(p.KE1, 3)} J 变为 ${f(p.KE2, 3)} J，实测损失 ${f(-p.dKE, 3)} J；理论值 ½L²(1/I₁ − 1/I₂) = ${f(p.lossTh, 3)} J，相差 ${pc(-p.dKE, p.lossTh)}。`).join('\n') +
+        '\n角动量守恒而动能减少：减少的部分在环与台面打滑时变成了热。';
+    }
+    if (key === 'tau') {
+      if (!r) return '拟合需要同一轮内至少 2 个有效点（哑铃不动、环未落下）。';
+      return `ω–t 线性拟合：斜率 k = ${f(r.k, 5)} rad/s²，R² = ${f(r.r2, 5)}。\n${r.r2 >= 0.999 ? '✓ ω 随时间线性减小，符合"恒定摩擦力矩"的特征。' : '⚠ 线性度不好，检查是否混入了收臂或落环期间的点。'}\nτ = −I·k = ${f(r.tau, 4)} N·m（设定值 ${r.tauSet}，相差 ${pc(r.tau, r.tauSet)}）。`;
+    }
+    if (key === 'impulse') {
+      if (!r.length) return '冲量矩修正需要"有轴承摩擦"时同一轮内至少 2 个有效点。';
+      return r.map(p => `Δt = ${f(p.dt, 1)} s：ΔL 实测 ${f(p.dL, 4)}，理论 −τΔt = ${f(p.dLth, 4)} kg·m²/s（相差 ${pc(p.dL, p.dLth)}）；修正前 L 相差 ${(p.devRaw * 100).toFixed(2)}%，用 L + τΔt 修正后相差 ${(p.devCorr * 100).toFixed(2)}%。`).join('\n') +
+        (r.every(p => p.devCorr < 0.01) ? '\n✓ 修正后各点的角动量回到同一值：角动量的减少完全由摩擦力矩解释。' : '\n⚠ 修正后仍有明显差异，检查这些点是否在同一轮、期间有没有落环。');
+    }
+    return '';
+  }
+
+  /** 从自由文字里读出学生对 ω、L、E_k 走向的判断（轻量的"观点抽取"，不依赖模型） */
+  function parseClaim(text) {
+    const out = { w: null, L: null, E: null };
+    const dir = s => /变快|加快|更快|变大|增大|加速|增加/.test(s) ? 'up' : /变慢|减慢|更慢|变小|减小|减速|降低|减少/.test(s) ? 'down' : /不变|保持|一样|恒定|相等|守恒/.test(s) ? 'same' : null;
+    for (const cl of String(text || '').split(/[，,。；;！!？?\n]|但|而|不过|然而|却/)) {
+      const d = dir(cl);
+      if (!d) continue;
+      if (/角速度|转速|ω|omega|转得|转的/i.test(cl)) out.w = out.w || d;      // "转得会更快"这类口语说法也算角速度
+      if (/角动量|(^|[^a-z])l([^a-z]|$)/i.test(cl)) out.L = out.L || d;
+      if (/动能|能量|(^|[^a-z])e_?k([^a-z]|$)/i.test(cl)) out.E = out.E || d;
+    }
+    return out;
+  }
+
+  const HELP_TEXT = '我能做这几类事：\n① 讲概念：「什么是转动惯量」「角动量守恒的条件」。\n② 看现场：我会读取实验台状态和数据——「为什么我的角动量变小了」「现在怎么样」。\n③ 做对照实验：「如果质量加倍会怎样」「对比 1 kg 和 4 kg」。\n④ 替你操作：「启动」「记录」「落环」「把半径设为 0.3」「演示收臂实验」。\n⑤ 引导与评估：「下一步」「生成报告」。\n点下方的快捷提问试试。';
+
+  /* ---------- 统一入口 ---------- */
+  function answer(raw, c) {
+    const it = classify(raw, c);
+    switch (it.intent) {
+      case 'greet': return { intent: it.intent, text: '你好！我是这个实验的 AI 助手。可以问我角动量的问题，也可以让我"把质量设为 4 kg""启动""落环"，或者"如果哑铃质量加倍会怎样"。', chips: HELP };
+      case 'thanks': return { intent: it.intent, text: '不客气，继续加油！' };
+      case 'help': return { intent: it.intent, text: HELP_TEXT, chips: HELP };
+      case 'howto': return { intent: it.intent, text: (it.task ? `「${TASK[it.task]}」的做法：` : '') + next(it.task ? Object.assign({}, c, { task: it.task }) : c) };
+      case 'status': return { intent: it.intent, text: health(c) };
+      case 'hint': return { intent: it.intent, text: next(c) };
+      case 'why': return Object.assign({ intent: 'why' }, diagnose(norm(raw), c));
+      case 'whatif': return Object.assign({ intent: 'whatif' }, Bench.whatif(raw, c));
+      case 'kb': {
+        const r = retrieve(norm(raw)), top = r[0];
+        if (top && top.sc >= 6) return { intent: 'kb', entry: top.e.id, text: typeof top.e.a === 'function' ? top.e.a(c) : top.e.a, chips: related(top.e), llm: true };
+        return { intent: 'kb', text: fallback(r), chips: r.map(x => x.e.t), llm: true };
+      }
+      default: return it;       // 命令 / 设参 / 任务切换 / 演示：交给界面层执行
+    }
+  }
+  return { norm, snap, lv, sim, retrieve, related, classify, diagnose, react, next, health, answer, comment, parseClaim, f, HELP };
+})();
+</script>
+
+<script id="mod-bench">
+/* ========== AI 实验台 + 大模型接口 ==========
+ * 实验台：用物理引擎的解析解回答"如果……会怎样"（毫秒级），并能生成一组步骤，
+ *         交给界面层的 Demo 在真实舞台上把这次对照实验演一遍。
+ * 大模型：OpenAI 兼容接口（可选）。只在用户配置后接管开放式问答，输入是压缩过的实验上下文。
+ */
+const Bench = (() => {
+  const P = Physics, f = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+  const N = '(\\d+(?:\\.\\d+)?)';
+  const uq = a => a.filter((v, i) => v != null && a.indexOf(v) === i);
+  /** 从"如果……"句子里抽参数：半径、质量、初始角速度、环、偏距、摩擦力矩 */
+  function slots(q, z) {
+    const g = re => { const m = q.match(re); return m ? +m[1] : null; };
+    const two = q.match(new RegExp('从' + N + '(?:m|米)?(?:收到|到|至|缩到|变成|移到)' + N + '(?:m|米)?'));
+    const sp = { r1: two ? +two[1] : g(new RegExp('从' + N + '(?:m|米)?(?:收到|到|至)')), r2: two ? +two[2] : g(new RegExp('收到' + N + '(?:m|米)?')) };
+    if (sp.r2 == null && /半径/.test(q)) sp.r2 = g(new RegExp('半径' + N));
+    for (const x of q.matchAll(/(环(?:的)?)?质量(?:为|是|设为|改成|改为|变为|变成|=|取)?(\d+(?:\.\d+)?)(?:kg|千克|公斤)?/g)) { if (x[1]) sp.ringM = +x[2]; else sp.m = +x[2]; }
+    sp.mMul = /质量(?:加倍|翻倍|变成两倍|变为两倍|两倍|乘2|×2)/.test(q) ? 2 : /质量(?:一半|减半)/.test(q) || /更轻/.test(q) ? 0.5 : /更重/.test(q) ? 2 : null;
+    sp.w1 = g(new RegExp('角速度(?:为|是|=|取|达到)?' + N)) ?? g(new RegExp('初始' + N));
+    sp.ring = /环/.test(q);
+    sp.d = g(new RegExp('(?:偏距|偏心)(?:为|是|=|设为|到)?' + N));
+    sp.tau = g(new RegExp('摩擦(?:力矩)?(?:为|是|=|取|设为)?' + N));
+    sp.ms = [...q.matchAll(new RegExp(N + '(?:kg|千克|公斤)', 'g'))].map(x => +x[1]);   // 「对比 1kg 和 4kg」
+    if (sp.m == null && sp.ms.length) sp.m = sp.ms[sp.ms.length - 1];
+    return sp;
+  }
+
+  /** 回答"如果……会怎样" */
+  function whatif(raw, c) {
+    const q = AI.norm(raw), z = AI.snap(c), sp = slots(q, z);
+    const I0 = z.I0 + (z.ring === 'coupled' ? z.Iring : 0);       // 不含哑铃的"底座"转动惯量
+    const w0 = z.omega > 1e-6 ? z.omega : z.omega0;
+    if (sp.r2 != null) {                          // —— 单次收臂 / 伸臂 ——
+      const r1 = sp.r1 != null ? sp.r1 : z.r, here = Math.abs(r1 - z.r) < 0.01 && z.omega > 1e-6;
+      const w1 = sp.w1 != null ? sp.w1 : here ? z.omega : z.omega0, m = sp.m != null ? sp.m : z.m;
+      const o = P.pull(I0, m, r1, sp.r2, w1), inward = sp.r2 < r1;
+      return { text: `假设哑铃从 r₁ = ${f(r1, 2)} m ${inward ? '收到' : '移到'} r₂ = ${f(sp.r2, 2)} m（m = ${m} kg，ω₁ = ${f(w1, 2)} rad/s）：\n• 转动惯量 I：${f(o.I1, 2)} → ${f(o.I2, 2)} kg·m²\n• 角速度 ω：${f(w1, 3)} → ${f(o.w2, 3)} rad/s（×${f(o.ratio, 2)}）\n• 角动量 L：${f(o.L, 3)} kg·m²/s，保持不变\n• 转动动能：${inward ? '增加' : '减少'} ${f(Math.abs(o.dKE), 2)} J（${inward ? '来自人收臂做的功' : '人对哑铃做负功'}）`,
+        chips: ['在实验台演示'], demo: { kind: 'arm', r1, r2: sp.r2, m, w1 } };
+    }
+    if ((sp.m != null || sp.mMul) && !sp.ring) {                 // —— 哑铃质量对照 ——
+      let ms = sp.ms.length >= 2 ? uq(sp.ms) : uq((sp.mMul ? [z.m, z.m * sp.mMul] : [z.m, sp.m]).map(v => (v == null ? null : Math.min(5, Math.max(0, v)))));
+      if (ms.length < 2 || ms.every(v => v === 0)) ms = [1, 2, 4];
+      const [r1, r2] = z.rT >= 0.5 ? [z.rT, 0.30] : [0.60, 0.30], w1 = sp.w1 != null ? sp.w1 : z.omega0;
+      const rows = ms.map(m => { const o = P.pull(I0, m, r1, r2, w1); return `• m = ${m} kg：I 由 ${f(o.I1, 2)} 减到 ${f(o.I2, 2)} kg·m²，ω₂ = ${f(o.w2, 3)} rad/s（×${f(o.ratio, 2)}），动能增加 ${f(o.dKE, 2)} J`; });
+      return { text: `对照实验：哑铃从 r = ${f(r1, 2)} m 收到 ${r2} m，初始角速度 ${f(w1, 2)} rad/s，哑铃质量分别取 ${ms.join('、')} kg：\n${rows.join('\n')}\n结论：哑铃越重，它在总转动惯量中的占比越大，收臂后的放大倍数越大；而每一组内角动量都守恒。`,
+        chips: ['在实验台演示', '如果换成更重的环呢'], demo: ms.length === 2 ? { kind: 'arm', r1, r2, m: ms[1], w1 } : null };
+    }
+    if (sp.ring) {   // —— 落环对照：环的质量，或落点偏距 ——
+      const base = z.ring === 'coupled' ? z.I - z.Iring : z.I;
+      if (sp.d != null || /偏距|偏心/.test(q)) {
+        const ds = sp.d != null ? uq([0, sp.d]) : [0, 0.05, 0.10];
+        const rows = ds.map(d => { const Ir = P.Iring(Object.assign({}, c.sim.p, { ringM: z.ringM })) + z.ringM * d * d, o = P.drop(base, Ir, w0); return `• 偏距 d = ${f(d, 2)} m：I环 = ½M(R₁²+R₂²) + Md² = ${f(Ir, 4)} kg·m²，ω₂ = ${f(o.w2, 3)} rad/s，动能损失 ${f(o.lossFrac * 100, 1)}%`; });
+        return { text: `对照实验：环的质量 ${z.ringM} kg、ω₁ = ${f(w0, 3)} rad/s、转台 I₁ = ${f(base, 2)} kg·m²，比较不同落点偏距：\n${rows.join('\n')}\n偏得越多，Md² 越大（平行轴定理），转速降得越多。` };
+      }
+      const Ms = sp.ms.length ? uq(sp.ms) : sp.ringM != null ? uq([z.ringM, sp.ringM]) : /更重|更轻/.test(q) ? uq([z.ringM, Math.min(20, Math.max(1, z.ringM * sp.mMul))]) : [4, 8, 12];
+      const rows = Ms.map(M => { const o = P.drop(base, P.Iring(Object.assign({}, c.sim.p, { ringM: M })), w0); return `• M = ${M} kg：I环 = ${f(o.I2 - base, 4)} kg·m²，ω₂ = ${f(o.w2, 3)} rad/s（ω₂/ω₁ = ${f(o.w2 / w0, 3)}），动能损失 ${f(o.lossFrac * 100, 1)}%`; });
+      return { text: `对照实验：ω₁ = ${f(w0, 3)} rad/s、转台 I₁ = ${f(base, 2)} kg·m²，比较不同质量的圆环：\n${rows.join('\n')}\n环越重，转动惯量增加得越多，转速降得越多；每种情况下角动量都守恒、动能都有损失。`, chips: ['如果偏心落环会怎样'] };
+    }
+    if (sp.tau != null || /摩擦/.test(q)) {       // —— 摩擦对照 ——
+      const taus = sp.tau != null ? uq([z.tau, sp.tau]) : [0.01, 0.03, 0.08];
+      const rows = taus.map(t => (t > 0 ? `• τ = ${t} N·m：每 10 秒角动量减少 ${f(t * 10, 3)} kg·m²/s，从 ω = ${f(w0, 2)} rad/s 到停下约 ${f(z.I * w0 / t, 0)} s` : '• τ = 0：理想轴承，角动量严格守恒，转台不会停'));
+      return { text: `对照实验：当前 I = ${f(z.I, 2)} kg·m²、ω = ${f(w0, 2)} rad/s，在不同轴承摩擦力矩下：\n${rows.join('\n')}\n摩擦力矩越大，L 衰减越快；停下时间与 τ 成反比。` };
+    }
+    const kb = AI.retrieve(q)[0];                 // 「如果松手会怎样」其实是概念问题：交给知识库
+    if (kb && kb.sc >= 6) return { text: typeof kb.e.a === 'function' ? kb.e.a(c) : kb.e.a, entry: kb.e.id, chips: AI.related(kb.e) };
+    return { text: '你想比较哪种情况？我可以用解析解立刻算出来，也可以在实验台上演一遍：\n• 哑铃质量：「质量加倍会怎样」\n• 收臂半径：「从 0.6 收到 0.3 会怎样」\n• 落环：「换更重的环会怎样」「偏心落环会怎样」\n• 轴承摩擦：「摩擦力矩 0.08 会怎样」',
+      chips: ['如果哑铃质量加倍会怎样', '如果从 0.6 收到 0.3 会怎样', '如果换成更重的环呢', '如果摩擦力矩是 0.08 会怎样'] };
+  }
+
+  /** 把"演示……"变成一份演示规格 */
+  function demoSpec(raw, c) {
+    const q = AI.norm(raw), z = AI.snap(c), sp = slots(q, z), of = (q.match(/(收臂|落环|摩擦)/) || [])[1];
+    const kind = of === '收臂' || sp.r2 != null ? 'arm' : of === '落环' || sp.ring ? 'ring' : of === '摩擦' || sp.tau != null ? 'friction' : c.task;
+    if (kind !== 'arm') return { kind };
+    const r1 = sp.r1 != null ? sp.r1 : z.rT >= 0.5 ? z.rT : 0.60;
+    return { kind, r1, r2: sp.r2 != null ? sp.r2 : 0.30, m: sp.m != null ? sp.m : z.m, w1: sp.w1 != null ? sp.w1 : z.omega0 };
+  }
+
+  /** 生成演示步骤（交给 App.Demo 顺序执行）。每步：do 立即执行，until(sim) 为真后进入下一步，say 说出一句解说 */
+  function demoSteps(spec, c) {
+    const s = c.sim, A = c.actions, pre = [];
+    if (s.omega > 1e-6 || s.ring.st !== 'loaded') pre.push({ do: () => P.brake(s), until: () => s.omega === 0 && s.mode === 'free' }, { do: () => P.reset(s) });
+    // 收臂、落环的演示讲的是"守恒"：轴承有摩擦时先关掉它，并在解说里说明（否则"角动量不变"这句话不真实）
+    const noFric = (spec.kind === 'arm' || spec.kind === 'ring') && s.p.friction > 0;
+    if (noFric) pre.push({ do: () => P.setParam(s, 'friction', 0) });
+    const why = noFric ? '演示期间我把轴承摩擦关掉了，便于看清角动量守恒。' : '';
+    let w1 = 0, ke1 = 0;
+    if (spec.kind === 'arm') {
+      return pre.concat([
+        { do: () => { s.r = s.rT = spec.r1; P.setParam(s, 'm', spec.m); P.setParam(s, 'omega0', spec.w1); P.start(s); },
+          say: () => `我来演示：哑铃质量 ${spec.m} kg，先放在 r = ${f(spec.r1, 2)} m，由电机启动到 ω₀ = ${f(s.p.omega0, 2)} rad/s。${why}` },
+        { until: () => P.readingStatus(s) === 'ok' },
+        { do: () => { w1 = s.omega; ke1 = P.KE(s); },
+          say: () => `读数稳定：ω = ${f(s.omega, 3)} rad/s，L = ${f(s.L, 3)} kg·m²/s，E_k = ${f(P.KE(s), 2)} J。现在把哑铃慢慢收到 ${f(spec.r2, 2)} m。`, arm: spec.r2, dur: 2.5 },
+        { until: () => s.r === s.rT && P.readingStatus(s) === 'ok' },
+        { say: () => `演示结束：I 由 ${f(P.I0(s.p) + 2 * s.p.m * spec.r1 * spec.r1, 2)} 变为 ${f(P.inertia(s), 2)} kg·m²，ω 由 ${f(w1, 3)} 增大到 ${f(s.omega, 3)} rad/s；角动量 ${f(s.L, 3)} kg·m²/s 始终不变，动能增加 ${f(P.KE(s) - ke1, 2)} J。这就是"收臂变快、角动量守恒、动能增大"。` },
+      ]);
+    }
+    if (spec.kind === 'ring') {
+      return pre.concat([
+        { do: () => P.start(s), say: '我来演示落环：先启动转台，等读数稳定。' + why },
+        { until: () => P.readingStatus(s) === 'ok' },
+        { do: () => { w1 = s.omega; ke1 = P.KE(s); }, say: () => `落环前：ω = ${f(s.omega, 3)} rad/s，E_k = ${f(P.KE(s), 2)} J。现在释放圆环。` },
+        { do: () => P.dropRing(s), until: () => s.ring.st === 'coupled' && P.readingStatus(s) === 'ok' },
+        { say: () => `落环后：ω 由 ${f(w1, 3)} 降到 ${f(s.omega, 3)} rad/s，角动量 ${f(s.L, 3)} kg·m²/s 不变，动能损失 ${f(ke1 - P.KE(s), 2)} J（环与台面摩擦生热）。` },
+      ]);
+    }
+    const rows = [], tau = spec.tau || 0.03;
+    const tail = [{ do: () => P.setParam(s, 'friction', tau) }, { do: () => P.start(s), say: `我来演示摩擦探究：轴承摩擦力矩设为 τ = ${tau} N·m，启动后每 6 秒记一个点（AI 记录的点不计入评估）。` }, { until: () => P.readingStatus(s) === 'ok' }];
+    for (let i = 0; i < 4; i++) tail.push({ wait: i ? 6 : 0.5 }, { do: () => rows.push(A.record('ai')), say: () => `第 ${rows.length} 个点：t = ${f(s.t, 1)} s，ω = ${f(s.omega, 3)} rad/s` });
+    tail.push({ say: () => { const g = U.linreg(rows.map(r => [r.tm, r.omega])); return g ? `拟合 ω–t：斜率 k = ${f(g.k, 5)} rad/s²，R² = ${f(g.r2, 5)} → τ = −I·k = ${f(-g.k * rows[0].I, 4)} N·m（设定值 ${s.p.friction}）。` : '数据不足，拟合失败。'; } });
+    return pre.concat(tail);
+  }
+
+  /* ---------- 大模型接口（可选）：OpenAI 兼容的 /chat/completions ---------- */
+  const LLM = {
+    cfg: Object.assign({ on: false, url: '', model: '', key: '' }, U.load('spin.llm', {})),
+    ok() { return !!(this.cfg.on && this.cfg.url && this.cfg.model); },
+    set(cfg) { Object.assign(this.cfg, cfg); U.save('spin.llm', this.cfg); },
+    /** 流式请求，逐段产出回复文本 */
+    async *stream(messages, maxTokens = 500) {
+      const res = await fetch(this.cfg.url.replace(/\/+$/, '') + '/chat/completions', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, this.cfg.key ? { Authorization: 'Bearer ' + this.cfg.key } : {}),
+        body: JSON.stringify({ model: this.cfg.model, messages, stream: true, temperature: 0.3, max_tokens: maxTokens }),
+      });
+      if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
+      const dec = new TextDecoder(), reader = res.body.getReader();
+      let buf = '';
+      for (let r; !(r = await reader.read()).done; ) {
+        buf += dec.decode(r.value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {      // 按行解析 SSE：data: {...}，以 data: [DONE] 结束
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if (data === '[DONE]') return;
+          try { const d = JSON.parse(data).choices?.[0]?.delta?.content; if (d) yield d; } catch (e) { /* 忽略不完整的分片 */ }
+        }
+      }
+    },
+  };
+
+  /** 给大模型看的压缩上下文：状态两行 + 最近 6 条数据，总共几百字 */
+  function pack(c) {
+    const z = AI.snap(c), rows = c.rows.filter(r => r.actor !== 'ai').slice(-6);
+    const name = { arm: '收臂实验', ring: '落环实验', friction: '摩擦探究' };
+    const lines = rows.map(r => `  t=${f(r.t, 1)}s r=${f(r.r, 2)} I=${f(r.I, 2)} T=${r.T ? f(r.T, 4) : '—'} ω=${f(r.omega, 4)} L=${f(r.L, 4)}${r.ring ? ' [环已落下]' : ''}${r.valid ? '' : ' [无效:' + r.issues.join(',') + ']'}`);
+    return [
+      `任务:${name[c.task]} | 状态:${z.mode}${z.ring !== 'loaded' ? ' 环:' + z.ring : ''} | 哑铃 m=${z.m}kg r=${f(z.r, 2)}m | I₀=${f(z.I0, 2)} I=${f(z.I, 3)}kg·m²`,
+      `ω=${f(z.omega, 4)}rad/s L=${f(z.L, 4)} E_k=${f(z.KE, 3)}J | 光电门 T=${z.T ? f(z.T, 4) : '无'} 读数:${z.status} | 摩擦 τ=${z.tau} ω₀=${z.omega0}`,
+      `最近数据(${rows.length}条):\n${lines.join('\n') || '  暂无'}`,
+    ].join('\n');
+  }
+  const SYSTEM = '你是大学物理虚拟仿真实验《角动量守恒》里的 AI 助手。请用中文回答，简洁、准确，一般不超过 180 字。\n规则：\n1. 优先依据给出的实验状态与数据回答，引用具体数字；状态里没有的信息不要编造。\n2. 学生问"为什么"时，先结合当前数据指出现象，再给物理原因（L=Iω、角动量定理、E_k=L²/2I 等）。\n3. 涉及操作建议时，引导学生等读数稳定后再记录。\n4. 不要替学生直接写实验报告结论，可以给思路和检查方法。';
+
+  return { whatif, demoSpec, demoSteps, LLM, pack, SYSTEM };
+})();
+</script>
+
+<script id="mod-assess">
+/* ========== 评估模型（纯计算） ==========
+ * 五个维度共 100 分：实验前预测 15、操作规范 25、数据质量 20、数据分析 20、概念理解 20。
+ * 评分只依据"证据"：记录下来的数据点、做过的分析、预测与概念题的作答。
+ * 每一处扣分都附一条可读的理由；答错的题目映射到具体的误区（MIS），用于生成诊断与建议。
+ */
+const Assess = (() => {
+  const P = Physics, f = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+  const pct = v => (v * 100).toFixed(v < 0.01 ? 3 : 1) + '%';
+
+  /* ---------- 常见的误区 ---------- */
+  const MIS = {
+    M1: { name: '把"角速度"当成了守恒量', fix: '守恒的是角动量 L = Iω。转动惯量 I 变化时，ω 必然跟着变。' },
+    M2: { name: '认为收臂过程动能也守恒', fix: 'E_k = L²/2I：I 减小则动能增大，增量来自人收臂时做的功。' },
+    M3: { name: '不清楚角动量守恒的条件', fix: '条件是"合外力矩为零"，而不是合外力为零或机械能守恒。' },
+    M4: { name: '认为落环过程动能守恒', fix: '打滑时滑动摩擦力做负功，动能减少并转化为热；守恒的是角动量。' },
+    M5: { name: '"松手"问题里把守恒对象搞错了', fix: '松手后人与哑铃之间没有相互作用，各自保持自己的角动量，人的 ω 不变。' },
+    M6: { name: '转动惯量与质量分布的关系不清', fix: 'I = Σmr²：质量离轴越远 I 越大，角动量不变时 ω 越小。' },
+    M7: { name: '对力矩的时间累积（冲量矩）不清', fix: 'ΔL = MΔt：恒定摩擦力矩下角动量随时间线性减小。' },
+    M8: { name: '认为收臂效果与哑铃质量无关', fix: '哑铃越重，2mr² 在总转动惯量中的占比越大，角速度放大倍数越大。' },
+  };
+
+  /* ---------- 实验前预测（4 题，15 分） ---------- */
+  const PRED = [
+    { id: 'p1', short: '收臂后角速度', q: '转台自由旋转（轴承无摩擦）时，把哑铃逐渐收近转轴，转台的角速度 ω 将：', o: ['变大', '变小', '不变', '先变大后变小'], a: 0, mis: { 1: 'M1', 2: 'M1' }, why: 'L = Iω 不变，I 减小，所以 ω 增大。' },
+    { id: 'p2', short: '收臂后角动量', q: '上述过程中，系统对竖直轴的角动量 L 将：', o: ['变大', '保持不变', '变小', '无法确定'], a: 1, mis: { 0: 'M3', 2: 'M3', 3: 'M3' }, why: '轴承无摩擦时合外力矩为零，角动量守恒。' },
+    { id: 'p3', short: '收臂后转动动能', q: '上述过程中，系统的转动动能 E_k 将：', o: ['变大', '不变', '变小'], a: 0, mis: { 1: 'M2', 2: 'M2' }, why: 'E_k = L²/2I，I 减小则动能增大，能量来自人做的功。' },
+    { id: 'p4', short: '哑铃质量的影响', q: '只改变哑铃质量、其他条件相同，则收臂后角速度放大的倍数：', o: ['哑铃越重，放大倍数越大', '与哑铃质量无关', '哑铃越重，放大倍数越小'], a: 0, mis: { 1: 'M8', 2: 'M8' }, why: '哑铃越重，2mr² 在 I 中的占比越大，I₁/I₂ 越大。' },
+  ];
+
+  /* ---------- 概念检测（6 题，20 分） ---------- */
+  const QUIZ = [
+    { id: 'q1', short: '守恒条件', q: '角动量守恒的条件是：', o: ['系统所受合外力为零', '系统所受合外力矩为零', '系统机械能守恒', '系统不受任何力'], a: 1, mis: { 0: 'M3', 2: 'M3', 3: 'M3' }, why: '角动量定理 M = dL/dt：合外力矩为零时 L 不变。' },
+    { id: 'q2', short: '动能的来源', q: '人收臂后转动动能增大，这部分能量来自：', o: ['角动量转化而来', '人收臂时做的功', '轴承的摩擦力', '转台的引力势能'], a: 1, mis: { 0: 'M2', 2: 'M2', 3: 'M2' }, why: '收臂要克服离心趋势做功，W = ΔE_k。' },
+    { id: 'q3', short: '落环过程', q: '圆环落到匀速转动的转台上并随其一起转动，此过程：', o: ['角动量守恒，动能减少', '角动量守恒，动能守恒', '角动量减少，动能减少', '角动量增大，动能减少'], a: 0, mis: { 1: 'M4', 2: 'M3', 3: 'M3' }, why: '打滑摩擦力是内力矩，角动量守恒；它做负功，动能减少。' },
+    { id: 'q4', short: '抛出哑铃', q: '转台上的人把手中哑铃向外水平抛出（此后人与哑铃不再有相互作用），人的角速度将：', o: ['变大', '变小', '不变', '变为零'], a: 2, mis: { 0: 'M5', 1: 'M5', 3: 'M5' }, why: '哑铃带走自己那份角动量，人保持 I₀ω 不变。' },
+    { id: 'q5', short: '冰盖融化', q: '全球变暖使两极冰盖融化、海水更多分布到赤道附近，地球自转周期将：', o: ['变短', '变长', '不变'], a: 1, mis: { 0: 'M6', 2: 'M6' }, why: '质量远离地轴使 I 增大，L 不变则 ω 减小，周期变长。' },
+    { id: 'q6', short: '冲量矩', q: '轴承存在恒定摩擦力矩 τ，经过时间 Δt，系统角动量的变化量为：', o: ['−τΔt', '−½τΔt²', '0', '−τΔt²'], a: 0, mis: { 1: 'M7', 2: 'M7', 3: 'M7' }, why: '角动量定理 ΔL = MΔt = −τΔt。' },
+  ];
+
+  const bestSeries = rows => {
+    const g = new Map();
+    for (const r of rows) { if (!g.has(r.series)) g.set(r.series, []); g.get(r.series).push(r); }
+    return [...g.values()].sort((a, b) => b.length - a.length)[0] || [];
+  };
+
+  /* ---------- 评分 ---------- */
+  function score(se, rows, sim) {
+    const mine = rows.filter(r => r.actor !== 'ai'), an = se.analysis || {}, notes = se.notes || [];
+    const mis = new Map();
+    const flag = (id, ev) => { if (MIS[id]) { if (!mis.has(id)) mis.set(id, []); mis.get(id).push(ev); } };
+    const dims = [];
+
+    // ① 实验前预测 15 分
+    let s1 = 0; const d1 = [];
+    PRED.forEach((q, i) => {
+      const v = (se.pred || {})[q.id], ok = v === q.a;
+      if (ok) s1 += i < 3 ? 4 : 3; else { if (v != null && q.mis[v]) flag(q.mis[v], `预测题「${q.short}」`); d1.push(`${q.short}：${v == null ? '未作答' : '选了「' + q.o[v] + '」'}，正确答案是「${q.o[q.a]}」。`); }
+    });
+    dims.push({ id: 'pred', title: '实验前预测', score: s1, max: 15, detail: d1 });
+
+    // ② 操作规范 25 分：从满分开始，每一类不当操作都有上限地扣分
+    let s2 = 25; const d2 = [];
+    const bad = mine.filter(r => !r.valid);
+    const cut = (n, per, cap, text) => { if (n) { const d = Math.min(cap, per * n); s2 -= d; d2.push(`${text} ${n} 次（−${d}）`); } };
+    cut(bad.filter(r => r.issues.includes('unsteady')).length, 6, 12, '系统还没稳定就读数');
+    cut(bad.filter(r => r.issues.includes('noReading')).length, 2, 4, '转台没转就记录');
+    cut(bad.filter(r => r.issues.includes('driving') || r.issues.includes('braking')).length, 4, 8, '电机驱动或制动期间读数');
+    cut(bad.filter(r => r.issues.includes('ringMoving')).length, 4, 8, '圆环还在动就读数');
+    cut(mine.filter(r => r.omega > 0 && r.omega < P.OMEGA_MIN).length, 3, 6, '转速过低时读数');
+    cut(notes.filter(n => n.type === 'dropStill').length, 5, 5, '转台静止时落环');
+    if (se.latePred) { s2 -= 3; d2.push('开始实验之后才补做预测（−3）'); }
+    dims.push({ id: 'ops', title: '操作规范', score: Math.max(0, s2), max: 25, detail: d2 });
+
+    // ③ 数据质量 20 分：点的数量、半径范围、L 的一致性、落环数据对
+    let s3 = 0; const d3 = [];
+    const arm = Data.usable(mine, 'arm'), bs = bestSeries(arm);
+    const nr = new Set(bs.map(r => r.r.toFixed(2))).size;
+    s3 += 2 * Math.min(3, nr);
+    if (nr < 3) d3.push(`收臂实验的有效数据点（不同半径）只有 ${nr} 个，建议至少 3 个。`);
+    const range = bs.length ? Math.max(...bs.map(r => r.r)) - Math.min(...bs.map(r => r.r)) : 0;
+    s3 += 4 * Math.min(1, range / 0.25);
+    if (range < 0.25 && bs.length) d3.push(`半径变化范围只有 ${f(range, 2)} m，拉大到 0.25 m 以上拟合更可靠。`);
+    const st = Data.lStats(arm).sort((a, b) => Data.spread(a) - Data.spread(b))[0];
+    const dev = st ? Data.spread(st) : 1;
+    s3 += dev <= 0.005 ? 6 : dev <= 0.02 ? 4 : dev <= 0.05 ? 2 : 0;
+    if (st) d3.push(`同一轮内角动量 L 的最大相对偏差 ${pct(dev)}${st.fric && st.corrSpread < st.spread ? '（经摩擦修正后）' : ''}。`);
+    const pairs = Data.ringPairs(Data.usable(mine, 'ring'));
+    s3 += 4 * Math.min(1, pairs.length);
+    d3.push(pairs.length ? `落环实验前后角动量偏差 ${pct(pairs[0].dev)}，ω₂ 与理论值偏差 ${pct(pairs[0].wDev)}。` : '没有完整的"落环前 / 落环后"数据对。');
+    dims.push({ id: 'data', title: '数据质量', score: Math.round(s3 * 10) / 10, max: 20, detail: d3 });
+
+    // ④ 数据分析 20 分：做了哪些分析、结果是否自洽
+    let s4 = 0; const d4 = [];
+    const fit = an.fit;
+    if (fit && fit.n >= 3) s4 += fit.r2 >= 0.999 ? 6 : 3; else d4.push('还没有做线性化拟合（1/ω–r²）。');
+    if (fit && fit.Lmean) {
+      if (Math.abs(fit.L - fit.Lmean) / fit.Lmean <= 0.01) s4 += 4; else d4.push(`拟合反推的 L 与逐点计算的均值相差 ${pct(Math.abs(fit.L - fit.Lmean) / fit.Lmean)}，检查是否混入了不同轮次的数据。`);
+      if (fit.I0n && Math.abs(fit.I0 - fit.I0n) / fit.I0n <= 0.05) s4 += 2; else d4.push('由截距反推的 I₀ 与标称值偏差超过 5%。');
+    }
+    if (an.energy) s4 += 4; else d4.push('还没有做能量核算。');
+    const re = an.ringE;
+    if (re && re.length && re.every(p => Math.abs(p.dKE + p.lossTh) <= 0.02 * Math.abs(p.lossTh))) s4 += 2;
+    if (an.tau && an.tau.tauSet > 0 && Math.abs(an.tau.tau - an.tau.tauSet) / an.tau.tauSet <= 0.05) s4 += 2;
+    if (!d4.length) d4.push('各项分析都已完成，拟合结果与逐点计算自洽。');
+    dims.push({ id: 'ana', title: '数据分析', score: s4, max: 20, detail: d4 });
+
+    // ⑤ 概念理解 20 分
+    let s5 = 0; const d5 = [];
+    QUIZ.forEach(q => {
+      const v = (se.quiz || {})[q.id];
+      if (v === q.a) s5 += 20 / 6; else { if (v != null && q.mis[v]) flag(q.mis[v], `概念题「${q.short}」`); d5.push(`${q.short}：${v == null ? '未作答' : '选了「' + q.o[v] + '」'}，正确答案是「${q.o[q.a]}」。`); }
+    });
+    dims.push({ id: 'concept', title: '概念理解', score: Math.round(s5 * 10) / 10, max: 20, detail: d5 });
+
+    const total = Math.round(dims.reduce((s, d) => s + d.score, 0) * 10) / 10;
+    return { total, dims, mis: [...mis].map(([id, ev]) => Object.assign({ id, evidence: ev }, MIS[id])), nRows: mine.length, best: bs };
+  }
+
+  /* ---------- 报告生成 ---------- */
+  /** 依据评分结果生成文字报告；返回 { score, html, text } */
+  function report(se, rows, sim) {
+    const r = score(se, rows, sim), D = Object.fromEntries(r.dims.map(d => [d.id, d]));
+    const weakest = r.dims.slice().sort((a, b) => a.score / a.max - b.score / b.max)[0];
+    const grade = r.total >= 90 ? '优秀' : r.total >= 75 ? '良好' : r.total >= 60 ? '合格' : '待改进';
+    const misNames = r.mis.map(m => m.name).join('、');
+
+    // —— 总评 ——
+    const sum = [
+      `本次实验综合得分 ${f(r.total, 1)} / 100（${grade}）。你一共记录了 ${r.nRows} 条数据。`,
+      D.ops.detail.length ? `操作上有 ${D.ops.detail.length} 处值得注意：${D.ops.detail.join('；')}。` : '读数时机把握得很好，没有在不稳定的状态下记录数据。',
+      r.nRows ? `数据方面：${D.data.detail.join(' ')}分析方面：${D.ana.detail.join(' ')}` : '还没有记录数据，数据与分析两个维度尚未得分。',
+      `相对薄弱的是「${weakest.title}」（${f(weakest.score, 1)} / ${weakest.max}）。`,
+      r.mis.length ? `从预测和概念题的作答看，可能存在 ${r.mis.length} 个误区：${misNames}。` : '预测与概念题中没有发现典型误区。',
+    ];
+
+    // —— 预测与实测对照 ——
+    const cmp = [];
+    const bs = r.best.slice().sort((a, b) => b.r - a.r);
+    if (bs.length >= 2) {
+      const hi = bs[0], lo = bs[bs.length - 1], st = Data.lStats(Data.usable(rows.filter(x => x.actor !== 'ai'), 'arm')).sort((a, b) => Data.spread(a) - Data.spread(b))[0];
+      cmp.push(`${PRED[0].short}：实测哑铃从 ${f(hi.r, 2)} m 收到 ${f(lo.r, 2)} m，ω 由 ${f(hi.omega, 3)} 变为 ${f(lo.omega, 3)} rad/s。`);
+      cmp.push(`${PRED[1].short}：各点半径下 L 的最大相对偏差 ${st ? pct(Data.spread(st)) : '—'}。`);
+      cmp.push(`${PRED[2].short}：E_k 由 ${f(hi.KE, 2)} J 变为 ${f(lo.KE, 2)} J。`);
+    } else cmp.push('尚无同一轮内多个半径的实测数据，暂时无法对照。');
+    const predLine = PRED.map(q => { const v = (se.pred || {})[q.id]; return `${q.short}：${v == null ? '未作答' : q.o[v]}${v === q.a ? ' ✓' : '（正确答案：' + q.o[q.a] + '）'}。${q.why}`; });
+
+    // —— 建议 ——
+    const todo = [];
+    if (PRED.some(q => (se.pred || {})[q.id] == null)) todo.push('补全实验前预测，并逐条与实测结果对照。');
+    if (D.ops.detail.length) todo.push('每次改变条件后，等计时器显示「读数稳定 ✓」再点记录。');
+    if (D.data.detail.some(t => /只有 \d 个/.test(t)) || D.data.detail.some(t => /范围只有/.test(t))) todo.push('在同一轮里多取几个半径点，并把半径范围拉大。');
+    if (!Data.ringPairs(Data.usable(rows.filter(x => x.actor !== 'ai'), 'ring')).length) todo.push('完成一轮落环实验：先记录落环前，落环同步后再记录。');
+    if (!se.analysis || !se.analysis.fit) todo.push('用 1/ω–r² 线性化拟合同时求出 L 和 I₀。');
+    if (!se.analysis || !se.analysis.energy) todo.push('做一次能量核算，理解动能变化与做功的对应关系。');
+    if (QUIZ.some(q => (se.quiz || {})[q.id] == null)) todo.push('完成概念检测。');
+    r.mis.forEach(m => todo.push(`针对「${m.name}」：${m.fix}`));
+    if (!todo.length) todo.push('各项都完成得很好。可以试着开启摩擦、改变落环偏距，探究守恒条件的边界。');
+
+    const bar = d => `<div class="dim"><div class="row"><span>${d.title}</span><b>${f(d.score, 1)} / ${d.max}</b></div><div class="bar"><i style="width:${Math.min(100, d.score / d.max * 100)}%"></i></div></div>`;
+    const li = a => a.map(t => `<li>${t}</li>`).join('');
+    const text = [
+      '《角动量守恒》虚拟实验 评估报告', ...sum, '', '【分项得分】', ...r.dims.map(d => `${d.title}：${f(d.score, 1)} / ${d.max}`), '',
+      '【预测与实测对照】', ...predLine, ...cmp, '', '【概念检测】', ...D.concept.detail, '', '【改进建议】', ...todo.map((t, i) => `${i + 1}. ${t}`), '',
+      '说明：本报告由实验内置的规则引擎根据操作记录、数据与作答自动生成。',
+    ].join('\n');
+    const html = `<div class="rep"><h1>《角动量守恒》虚拟实验 · 评估报告</h1><p class="note">依据 ${r.nRows} 条数据记录、分析操作与作答自动生成</p>` +
+      `<h3>一、总评</h3><p>${sum.join('</p><p>')}</p><h3>二、分项得分</h3>${r.dims.map(bar).join('')}` +
+      `<h3>三、预测与实测对照</h3><ul>${li(predLine)}</ul><p>${cmp.join('<br>')}</p>` +
+      `<h3>四、数据与分析</h3><ul>${li([...D.data.detail, ...D.ana.detail])}</ul><h3>五、概念检测</h3><ul>${li(D.concept.detail.length ? D.concept.detail : ['概念检测全部答对。'])}</ul>` +
+      `<h3>六、改进建议</h3><ol>${li(todo)}</ol><p class="note">本报告由实验内置的规则引擎根据操作记录、数据与作答自动生成，不调用外部大模型。</p></div>`;
+    return { score: r, html, text };
+  }
+
+  return { MIS, PRED, QUIZ, score, report };
+})();
+</script>
+
+<script id="mod-ui">
+/* ========== 界面层（二）：数据图表、任务、评估、设置 ==========
+ * 这一层把纯计算模块（Data、Assess）接到页面上，并通过 Hooks 与主循环联动。
+ * 界面不做物理计算，只负责"收集证据 → 调用计算 → 展示结果"；每个分析卡片都要学生亲手点一下才算完成。
+ */
+const UI = (() => {
+  const S = App.S, P = Physics, A = AI, el = App.el, put = App.put, f = A.f;
+  const TASK = { arm: '收臂实验', ring: '落环实验', friction: '摩擦探究' };
+  /** 各任务包含哪些分析卡片：[key, 标题, 说明, 按钮文字] */
+  const CARDS = {
+    arm: [['fit', '线性化拟合：1/ω – r²', '由 L = (I₀ + 2mr²)ω 取倒数得 1/ω = I₀/L + (2m/L)·r²。斜率的倒数给出 L，截距给出 I₀。需要同一轮内至少 2 个不同半径的有效点。', '进行拟合'],
+          ['energy', '能量核算', '核对同一轮内相邻两点之间 ΔE_k 是否等于"人做功 − 轴承耗散"。需要同一轮内至少 2 个有效点。', '核算能量']],
+    ring: [['ring', '守恒检验与理论预言', '落环前 I₁ω₁ = 落环后 (I₁ + I环)ω₂。需要同一轮里落环前、落环后各至少一个有效点。', '理论计算'],
+           ['ringE', '动能损失核算', '比较实测的动能损失与理论值 ½L²(1/I₁ − 1/I₂)。', '核算能量']],
+    friction: [['tau', '由 ω–t 拟合求摩擦力矩', '恒定摩擦力矩下 ω 随时间线性减小，斜率 k 满足 τ = −I·k。需要同一轮内至少 2 个有效点（哑铃不动）。', '拟合 ω–t'],
+               ['impulse', '冲量矩修正', '有摩擦时 ΔL 应等于 −τΔt。修正后 L + τΔt 应回到同一个值。', '进行修正']],
+  };
+  const TASKS = [
+    ['arm', '收臂实验：验证角动量守恒', '在同一轮里改变哑铃半径，记录至少 3 个点；然后做线性化拟合和能量核算。'],
+    ['ring', '落环实验：角动量守恒、动能减少', '记录落环前、落环后各一个点；然后做理论计算与动能损失核算。'],
+    ['friction', '摩擦探究：测力矩、做修正', '有轴承摩擦时每隔几秒记录一次；拟合 ω–t 求摩擦力矩，并做冲量矩修正。'],
+  ];
+  const WHY = { noReading: '没读数', driving: '电机驱动中', braking: '制动中', ringMoving: '环还在动', unsteady: '未稳定', slow: '转速过低', drift: '转速异常' };
+
+  /* ---------- 会话持久化 ---------- */
+  function save() { U.save('spin.session', Object.assign({}, S.se, { rows: S.rows, series: S.series })); }
+  function restore() {
+    const d = U.load('spin.session', null);
+    if (!d || !Array.isArray(d.rows)) return;
+    S.rows = d.rows;
+    Object.assign(S.se, { pred: d.pred || {}, quiz: d.quiz || {}, analysis: d.analysis || {}, notes: d.notes || [], seen: d.seen || {}, latePred: !!d.latePred });
+    S.series = Math.max(d.series || 0, S.rows.reduce((m, r) => Math.max(m, r.series || 0), 0));
+  }
+
+  /* ---------- 数据图表页 ---------- */
+  function renderTable() {
+    const rows = S.rows.filter(r => r.task === S.task), ok = rows.filter(r => r.valid && r.actor !== 'ai').length, fr = S.task === 'friction';
+    put('#tblCount', `（${TASK[S.task]}：共 ${rows.length} 条，有效 ${ok} 条）`, 'text');
+    const head = ['#', '轮', fr ? 't (s)' : 'r (m)', 'I (kg·m²)', 'T (s)', 'ω (rad/s)', 'L (kg·m²/s)', 'E_k (J)', '备注', ''];
+    const body = rows.map((r, i) => {
+      const tag = r.actor === 'ai' ? '<span class="tag">AI 记录</span>' : r.valid ? '' : `<span class="tag bad">${r.issues.map(k => WHY[k]).join('、')}</span>`;
+      return `<tr${r.valid ? '' : ' class="bad"'}><td>${i + 1}</td><td>${r.series}</td><td>${fr ? f(r.tm, 1) : f(r.r, 3)}</td><td>${f(r.I, 3)}</td><td>${r.T ? f(r.T, 4) : '—'}</td>` +
+        `<td>${f(r.omega, 4)}</td><td>${f(r.L, 4)}</td><td>${f(r.KE, 2)}</td><td>${S.task === 'ring' && r.valid ? (r.ring ? '落环后 ' : '落环前 ') : ''}${tag}</td><td><button class="del" data-del="${r.id}" aria-label="删除这一条">✕</button></td></tr>`;
+    }).join('');
+    put('#thData', '<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>', 'html');
+    put('#tbData', body || `<tr><td colspan="10" class="note">还没有数据。等光电门读数变绿（读数稳定 ✓）后点「记录」。</td></tr>`, 'html');
+  }
+
+  const card = (title, body) => `<div class="card"><h4>${title}</h4><div class="res">${body}</div></div>`;
+  const tbl = (head, rows) => `<div class="twrap"><table class="tbl-mini"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const worst = (rows, pick) => (rows.length ? Math.max(...rows.map(pick)) : 1);
+  const sameSeries = rows => {          // 有效点最多的那一轮，按半径从大到小
+    const g = new Map();
+    for (const r of rows) { if (!g.has(r.series)) g.set(r.series, []); g.get(r.series).push(r); }
+    return ([...g.values()].sort((a, b) => b.length - a.length)[0] || []).sort((a, b) => b.r - a.r);
+  };
+
+  function lStatsHtml(rows) {
+    const st = Data.lStats(rows);
+    if (!st.length) return '<p class="note">同一轮内有 2 个以上有效点后，这里会自动比较各点的角动量。</p>';
+    const worstDev = worst(st, s => s.fric ? s.corrSpread : s.spread);
+    return st.map(s => `<p>第 ${s.series} 轮（${s.n} 个点）：L 平均 <b>${f(s.mean, 4)}</b> kg·m²/s，(max − min)/mean = <b>${(s.spread * 100).toFixed(3)}%</b>${s.fric ? `；按 L + τΔt 修正后为 <b>${(s.corrSpread * 100).toFixed(3)}%</b>` : ''}。</p>`).join('') +
+      (worstDev < 0.005 ? '<p class="note">✓ 在计时分辨率范围内 L 保持不变，角动量守恒。</p>' : '<p class="note">偏差偏大，问问 AI 助手"为什么角动量不守恒"。</p>');
+  }
+  function ringStatsHtml(rows) {
+    const pr = Data.ringPairs(rows);
+    if (!pr.length) return '<p class="note">同一轮里记录"落环前"和"落环后"各一个有效点后，这里会自动检验守恒。</p>';
+    return pr.map(p => `<p>第 ${p.series} 轮：L 由 <b>${f(p.L1, 4)}</b> 变为 <b>${f(p.L2, 4)}</b> kg·m²/s，相对偏差 <b>${(p.dev * 100).toFixed(3)}%</b>；ω 由 ${f(p.w1, 4)} 变为 ${f(p.w2, 4)} rad/s。</p>`).join('') +
+      (worst(pr, p => p.dev) < 0.005 ? '<p class="note">✓ 落环前后角动量守恒，转速减小。</p>' : '<p class="note">偏差偏大：确认落环后环已与台面同步、读数稳定再记录。</p>');
+  }
+  function resultHtml(key, r) {
+    if (key === 'fit') return `<canvas id="cvFit" style="display:block;width:100%"></canvas><p>1/ω = ${f(r.b, 4)} + ${f(r.k, 4)}·r²，R² = ${f(r.r2, 5)}，n = ${r.n}（第 ${r.series} 轮）<br>斜率 → L = 2m/k = <b>${f(r.L, 3)}</b> kg·m²/s　截距 → I₀ = b·L = <b>${f(r.I0, 3)}</b> kg·m²</p>`;
+    if (key === 'energy') return tbl(['r 变化 (m)', 'ΔE_k (J)', '人做功 W (J)', '轴承耗散 (J)', '残差 (J)'], r.map(e => [`${f(e.r1, 2)} → ${f(e.r2, 2)}`, f(e.dKE, 3), f(e.dW, 3), f(e.dF, 3), e.resid.toExponential(1)]));
+    if (key === 'ring') return tbl(['轮', 'L₁ = L₂ ?', '偏差', 'ω₂ 实测', 'ω₂ 理论', '偏差'], r.map(p => [p.series, `${f(p.L1, 4)} / ${f(p.L2, 4)}`, (p.dev * 100).toFixed(3) + '%', f(p.w2, 4), f(p.w2th, 4), (p.wDev * 100).toFixed(2) + '%']));
+    if (key === 'ringE') return tbl(['轮', 'E_k 落环前 (J)', '落环后 (J)', '实测损失 (J)', '理论损失 (J)'], r.map(p => [p.series, f(p.KE1, 3), f(p.KE2, 3), f(-p.dKE, 3), f(p.lossTh, 3)]));
+    if (key === 'tau') return `<canvas id="cvTau" style="display:block;width:100%"></canvas><p>ω = ${f(r.b, 4)} ${r.k < 0 ? '−' : '+'} ${f(Math.abs(r.k), 5)}·t，R² = ${f(r.r2, 5)}<br>τ = −I·k = <b>${f(r.tau, 4)}</b> N·m（设定值 ${r.tauSet}）</p>`;
+    return tbl(['Δt (s)', 'ΔL 实测', '−τΔt 理论', '修正前偏差', '修正后偏差'], r.map(p => [f(p.dt, 1), f(p.dL, 4), f(p.dLth, 4), (p.devRaw * 100).toFixed(2) + '%', (p.devCorr * 100).toFixed(2) + '%']));
+  }
+  function renderAnalysis() {
+    const an = S.se.analysis, rows = Data.usable(S.rows, S.task);
+    let h = '';
+    if (S.task === 'arm') h += card('角动量一致性检验（自动）', lStatsHtml(rows));
+    if (S.task === 'ring') h += card('守恒检验（自动）', ringStatsHtml(rows));
+    for (const [key, title, desc, btn] of CARDS[S.task]) h += an[key] ? card(title, resultHtml(key, an[key])) : card(title, `<p class="note">${desc}</p><button class="btn" data-an="${key}" style="margin-top:6px">${btn}</button>`);
+    put('#analysis', h, 'html');
+    redraw();
+  }
+  /** 画分析图。两张画布会随 #analysis 的 innerHTML 重建，所以每次都重新查找；面板隐藏时量不到宽度，切回"数据图表"时再画一次 */
+  function redraw() {
+    const an = S.se.analysis;
+    if (an.fit && S.task === 'arm') Chart.scatter(el('#cvFit'), an.fit.pts, { fit: { k: an.fit.k, b: an.fit.b }, eq: `1/ω = ${f(an.fit.k, 4)}·r² + ${f(an.fit.b, 4)}`, height: 230 });
+    if (an.tau && S.task === 'friction') Chart.scatter(el('#cvTau'), an.tau.pts, { fit: { k: an.tau.k, b: an.tau.b }, color: '#0d9488', eq: `ω = ${f(an.tau.b, 4)} − ${f(-an.tau.k, 5)}·t`, height: 230 });
+  }
+  function renderData() { renderTable(); renderAnalysis(); }
+
+  /** 做一项分析：计算 → 存入会话 → 重绘，并返回 AI 的点评 */
+  function analyze(key, quiet) {
+    const rows = Data.usable(S.rows, S.task), an = S.se.analysis;
+    let r = null;
+    if (key === 'fit') { r = Data.fitPull(rows); if (r && !r.noMass) Object.assign(r, { Lmean: U.mean(rows.filter(x => x.series === r.series).map(x => x.L)), I0n: P.DEF.I_table + (rows[0].person ? P.DEF.I_body : 0) }); }
+    if (key === 'energy') r = Data.energyPairs(rows);
+    if (key === 'ring' || key === 'ringE') r = Data.ringPairs(rows);
+    if (key === 'tau') r = Data.frictionFit(rows);
+    if (key === 'impulse') r = Data.impulse(rows);
+    if (r && Array.isArray(r) && !r.length) r = null;
+    const text = A.comment(key, r || (key === 'fit' || key === 'tau' ? null : []));
+    if (r) { an[key] = r; renderData(); save(); refreshHint(); renderTasks(); }
+    if (!quiet) { U.toast(r ? '计算完成，AI 助手已点评' : '数据还不够，看看 AI 助手的说明', r ? 'ok' : 'warn'); Hooks.say(text); }
+    return { ok: !!r, text };
+  }
+
+  /* ---------- 任务页 ---------- */
+  const qHtml = (q, val, showWhy) => `<div class="q"><div class="qt">${q.q}</div><div class="opts">${q.o.map((o, i) =>
+    `<label class="${val == null ? '' : val === i ? (showWhy ? (val === q.a ? 'right' : 'wrong') : 'sel') : ''}"><input type="radio" name="${q.id}" value="${i}"${val === i ? ' checked' : ''}>${o}</label>`).join('')}</div>` +
+    (showWhy && val != null ? `<div class="why">${val === q.a ? '✓ 正确。' : '✗ 不对。'}${q.why}</div>` : '') + '</div>';
+  const NAME = { w: '角速度', L: '角动量', E: '转动动能' }, DIR = { up: '变大', down: '变小', same: '不变' };
+  /** 观点抽取结果的一行：从自由文字里读出学生对 ω、L、E_k 走向的判断 */
+  const claimLine = c => Object.values(c).some(Boolean) ? `我从你的描述里读到：${Object.keys(c).filter(k => c[k]).map(k => `${NAME[k]}${DIR[c[k]]}`).join('、')}` : '';
+  function renderPred() {
+    const p = S.se.pred, line = claimLine(A.parseClaim(p.text));
+    put('#predBox', Assess.PRED.map(q => qHtml(q, p[q.id], false)).join('') +
+      `<div class="q"><div class="qt">用一句话写下你的理由（选填）</div><textarea id="predText" placeholder="例如：我觉得转得会更快，因为……">${U.esc(p.text || '')}</textarea>` +
+      `<div class="why" id="predClaim"${line ? '' : ' hidden'}>${line}</div></div>`, 'html');
+  }
+  function renderPredResult() {
+    const p = S.se.pred, arm = Data.usable(S.rows, 'arm');
+    if (!Assess.PRED.every(q => p[q.id] != null)) { put('#predResult', '', 'html'); return; }
+    const bs = sameSeries(arm);
+    let h = '<div class="card"><h4>预测 vs 实测</h4>';
+    if (bs.length < 2) h += '<p class="note">完成收臂实验、在同一轮里记录至少 2 个有效点后，这里会把你的预测和实测结果放在一起对照。</p>';
+    else {
+      const hi = bs[0], lo = bs[bs.length - 1], st = Data.lStats(arm).sort((a, b) => Data.spread(a) - Data.spread(b))[0];
+      const dev = st ? Data.spread(st) : 0;
+      const meas = [['p1', lo.omega > hi.omega, `ω 由 ${f(hi.omega, 3)} 变为 ${f(lo.omega, 3)} rad/s，${lo.omega > hi.omega ? '变大' : '变小'}`],
+                    ['p2', dev < 0.005, `各点半径下 L 的最大相对偏差 ${(dev * 100).toFixed(3)}%，${dev < 0.005 ? '不变' : '有变化'}`],
+                    ['p3', lo.KE > hi.KE, `E_k 由 ${f(hi.KE, 2)} J 变为 ${f(lo.KE, 2)} J，${lo.KE > hi.KE ? '变大' : '变小'}`]];
+      h += meas.map(([id, ok, txt]) => { const q = Assess.PRED.find(x => x.id === id), hit = p[id] === q.a; return `<p>${q.short}：你预测「${q.o[p[id]]}」；实测${txt}。${hit ? '✓ 预测正确。' : '✗ 与预测不符。' + q.why}</p>`; }).join('');
+      h += `<p>${Assess.PRED[3].short}：你预测「${Assess.PRED[3].o[p.p4]}」。可以让我做对照实验验证，例如在 AI 助手里问"对比 1 kg 和 4 kg 哑铃"。</p>`;
+    }
+    put('#predResult', h + '</div>', 'html');
+  }
+  function renderTasks() {
+    const an = S.se.analysis;
+    const ok = { arm: an.fit && an.energy, ring: an.ring && an.ringE, friction: an.tau && an.impulse };
+    put('#taskList', '<h3>实验任务</h3>' + TASKS.map(([id, t, d], i) =>
+      `<div class="task${S.task === id ? ' cur' : ''}${ok[id] ? ' done' : ''}" data-task="${id}"><div class="hd"><span class="num">${ok[id] ? '✓' : i + 1}</span>${t}</div><div class="body">${d}</div></div>`).join(''), 'html');
+  }
+  function renderQuiz() { put('#quizBox', Assess.QUIZ.map(q => qHtml(q, S.se.quiz[q.id], true)).join(''), 'html'); }
+  function refreshHint() {
+    put('#nextHint', `<b>下一步</b>　${U.esc(AI.next(Hooks.ctx()))}`, 'html');
+  }
+
+  /* ---------- 评估页 ---------- */
+  let report = null;
+  function genReport() {
+    report = Assess.report(S.se, S.rows, S.sim);
+    put('#reportBody', report.html, 'html');
+    el('#btnRepTxt').disabled = el('#btnRepPrint').disabled = false;
+    if (S.tab !== 'report') App.showTab('report');
+  }
+
+  /* ---------- 数据增删 ---------- */
+  function rowsChanged(task) {            // 数据变了，这个任务的分析结果作废，需要重新计算
+    for (const [k] of CARDS[task]) delete S.se.analysis[k];
+    renderData(); renderTasks(); renderPredResult(); refreshHint(); save();
+  }
+  function exportAll() {
+    U.download('角动量实验记录.json', JSON.stringify(Object.assign({ app: 'SpinLab', version: '1.0', savedAt: new Date().toISOString() }, S.se, { rows: S.rows, series: S.series, params: S.sim.p }), null, 1), 'application/json');
+  }
+
+  /* ---------- 设置对话框 ---------- */
+  function renderSettings() {
+    const st = S.set, L = Bench.LLM.cfg;
+    for (const b of U.$$('#segLevel button')) b.classList.toggle('on', b.dataset.v === st.level);
+    el('#setProactive').checked = !!st.proactive;
+    el('#setUrl').value = L.url; el('#setModel').value = L.model; el('#setKey').value = L.key; el('#setLlm').checked = !!L.on;
+  }
+  function bind() {
+    U.on(el('#btnCsv'), 'click', () => {
+      if (!S.rows.length) return U.toast('还没有数据可以导出', 'warn');
+      const head = ['序号', '任务', '轮次', '记录时刻t(s)', '读数等效时刻tm(s)', '哑铃半径r(m)', '哑铃质量m(kg)', '转动惯量I(kg·m²)', '周期T(s)', '角速度ω(rad/s)', '角动量L(kg·m²/s)', '转动动能Ek(J)', '摩擦力矩τ(N·m)', '环已落下', '有效', '问题'];
+      U.download('角动量实验数据.csv', '\ufeff' + [head].concat(S.rows.map((r, i) => [i + 1, TASK[r.task], r.series, f(r.t, 2), f(r.tm, 2), f(r.r, 3), r.m, f(r.I, 4), r.T, f(r.omega, 5), f(r.L, 4), f(r.KE, 3), r.friction, r.ring ? '是' : '否', r.valid ? '是' : '否', r.issues.join(';')]))
+        .map(a => a.join(',')).join('\r\n'), 'text/csv');
+    });
+    U.on(el('#btnClearRows'), 'click', () => {
+      const n = S.rows.filter(r => r.task === S.task).length;
+      if (!n) return;
+      if (!confirm(`确定清空「${TASK[S.task]}」的 ${n} 条数据吗？`)) return;
+      S.rows = S.rows.filter(r => r.task !== S.task);
+      rowsChanged(S.task); U.toast('已清空本任务的数据');
+    });
+    U.on(el('#tbData'), 'click', e => {                 // 事件委托：删除一条记录
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      const row = S.rows.find(r => r.id === b.dataset.del);
+      S.rows = S.rows.filter(r => r.id !== b.dataset.del);
+      rowsChanged(row.task); U.toast('已删除 1 条记录');
+    });
+    U.on(el('#analysis'), 'click', e => { const b = e.target.closest('[data-an]'); if (b) analyze(b.dataset.an); });
+    U.on(el('#predBox'), 'change', e => {
+      if (e.target.name !== 'predText') S.se.pred[e.target.name] = +e.target.value;
+      if (S.se.launched && !S.se.predDoneAtLaunch) S.se.latePred = true;   // 开始实验之后才补做的预测
+      renderPred(); renderPredResult(); save();
+    });
+    U.on(el('#predBox'), 'input', e => {                  // 边输入边更新观点识别结果，不重建文本框（否则会丢失焦点）
+      if (e.target.id !== 'predText') return;
+      S.se.pred.text = e.target.value;
+      const box = el('#predClaim');
+      box.innerHTML = claimLine(A.parseClaim(e.target.value)); box.hidden = !box.innerHTML;
+      save();
+    });
+    U.on(el('#quizBox'), 'change', e => {
+      const q = Assess.QUIZ.find(x => x.id === e.target.name);
+      if (!q || S.se.quiz[q.id] != null) return;         // 概念题答过一次就锁定
+      S.se.quiz[q.id] = +e.target.value;
+      renderQuiz(); save();
+      U.toast(+e.target.value === q.a ? '答对了' : '这题答错了，看看下面的解释', +e.target.value === q.a ? 'ok' : 'warn');
+    });
+    U.on(el('#taskList'), 'click', e => { const t = e.target.closest('[data-task]'); if (t) App.setTask(t.dataset.task); });
+    U.on(el('#nextHint'), 'click', e => { if (e.target.closest('#btnAskAi')) App.showTab('ai'); });
+    U.on(el('#btnGenReport'), 'click', genReport);
+    U.on(el('#btnReport'), 'click', () => { if (!report) genReport(); else App.showTab('report'); });
+    U.on(el('#btnRepTxt'), 'click', () => report && U.download('角动量实验评估报告.txt', report.text));
+    U.on(el('#btnRepPrint'), 'click', () => {            // 打印 / 另存为 PDF：只打印报告区域
+      if (!report) return;
+      el('#printArea').innerHTML = report.html;
+      document.body.classList.add('printing');
+      window.print();
+    });
+    U.on(el('#btnSettings'), 'click', () => { renderSettings(); el('#dlgSettings').showModal(); });
+    U.on(el('#btnCloseSet'), 'click', () => el('#dlgSettings').close());
+    U.on(el('#segLevel'), 'click', e => {
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      S.set.level = b.dataset.v; U.save('spin.set', S.set); renderSettings();
+      U.toast(`AI 反馈等级：${{ hint: '提示', guide: '引导', explain: '讲解' }[S.set.level]}`, 'info', 1600);
+    });
+    U.on(el('#setProactive'), 'change', e => { S.set.proactive = e.target.checked; U.save('spin.set', S.set); });
+    U.on(el('#setLlm'), 'change', e => { Bench.LLM.set({ on: e.target.checked }); });
+    for (const [id, k] of [['#setUrl', 'url'], ['#setModel', 'model'], ['#setKey', 'key']]) U.on(el(id), 'input', e => Bench.LLM.set({ [k]: e.target.value.trim() }));
+    U.on(el('#btnLlmTest'), 'click', async () => {       // 测试连接：发一条最短的请求
+      const out = el('#llmStatus');
+      if (!Bench.LLM.cfg.url || !Bench.LLM.cfg.model) { out.textContent = '请先填写接口地址和模型名'; return; }
+      out.textContent = '连接中…';
+      try {
+        let s = '';
+        for await (const ch of Bench.LLM.stream([{ role: 'user', content: '请只回复"连接成功"四个字' }], 20)) s += ch;
+        out.textContent = s.trim() ? `连接成功：${s.trim().slice(0, 20)}` : '接口有响应，但没有返回文本';
+      } catch (err) { out.textContent = `连接失败：${err.message}`; }
+    });
+    U.on(el('#btnExport'), 'click', exportAll);
+    U.on(el('#btnImport'), 'click', () => el('#fileImport').click());
+    U.on(el('#fileImport'), 'change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try {
+          const d = JSON.parse(fr.result);
+          if (!Array.isArray(d.rows)) throw new Error('格式不正确');
+          S.rows = d.rows;
+          Object.assign(S.se, { pred: d.pred || {}, quiz: d.quiz || {}, analysis: d.analysis || {}, notes: d.notes || [], seen: d.seen || {} });
+          S.series = S.rows.reduce((m, r) => Math.max(m, r.series || 0), 0);
+          renderData(); renderTasks(); renderPred(); renderPredResult(); renderQuiz(); refreshHint(); save();
+          U.toast(`已导入 ${S.rows.length} 条记录`, 'ok'); el('#dlgSettings').close();
+        } catch (err) { U.toast('导入失败：不是本实验导出的记录文件', 'bad'); }
+      };
+      fr.readAsText(file);
+      e.target.value = '';
+    });
+    U.on(el('#btnWipe'), 'click', () => {
+      if (!confirm('确定清空全部数据、预测与概念题作答吗？此操作不可恢复。')) return;
+      try { localStorage.removeItem('spin.session'); } catch (err) { /* 忽略 */ }
+      S.rows = []; S.series = 0;
+      Object.assign(S.se, { pred: {}, quiz: {}, analysis: {}, notes: [], seen: {}, latePred: false, launched: false });
+      renderData(); renderTasks(); renderPred(); renderPredResult(); renderQuiz(); refreshHint();
+      el('#dlgSettings').close(); U.toast('已清空全部记录');
+    });
+  }
+
+  function init() {
+    restore(); bind();
+    renderData(); renderTasks(); renderPred(); renderPredResult(); renderQuiz(); refreshHint();
+  }
+  return { init, save, analyze, renderData, redraw, renderTasks, renderPredResult, renderQuiz, refreshHint, rowsChanged, genReport, restore, CARDS, TASK };
+})();
+</script>
+
+<script id="mod-chat">
+/* ========== AI 助手对话界面 + 事件联动 ==========
+ * 这里把 AI 引擎（意图识别 / 检索 / 诊断 / 实验台）接到聊天窗口和主循环上：
+ *  - 用户消息 → AI.answer：命令、设参、任务切换、演示由这里执行，其余直接显示；
+ *  - 仿真事件 → AI.react：在合适的时机主动说一句（每种提示只出现一次，可在设置里关闭）；
+ *  - 配置了大模型时，知识类问题交给大模型，并把压缩后的实验上下文一起送去；失败自动回退到本地。
+ */
+const Chat = (() => {
+  const S = App.S, P = Physics, A = AI, B = Bench, el = App.el;
+  let chips = [];
+
+  /** AI 看到的上下文：仿真状态 + 数据 + 会话 + 可执行的动作 */
+  function ctx() { return { sim: S.sim, rows: S.rows, task: S.task, series: S.series, session: S.se, set: S.set, actions }; }
+  const actions = {
+    start: () => App.start(), brake: () => P.brake(S.sim), reset: () => P.reset(S.sim), drop: () => P.dropRing(S.sim),
+    record: actor => App.record(actor || 'ai'), analyze: key => UI.analyze(key, true), report: () => UI.genReport(), demo: spec => runDemo(spec),
+  };
+
+  /* ---------- 聊天窗口 ---------- */
+  const box = () => el('#chat');
+  function add(text, who, opt = {}) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + who + (opt.llm ? ' llm' : '');
+    d.innerHTML = `<div class="who">${who === 'user' ? '我' : opt.llm ? 'AI 助手 · 大模型' : 'AI 助手'}</div>` + U.esc(text);
+    box().appendChild(d);
+    box().scrollTop = box().scrollHeight;
+    return d;
+  }
+  function setChips(list) {
+    chips = list || [];
+    el('#chips').innerHTML = chips.map((c, i) => `<button data-i="${i}">${U.esc(typeof c === 'string' ? c : c.label)}</button>`).join('');
+  }
+  const show = res => { add(res.text, 'bot'); setChips((res.chips || []).map(c => (c === '在实验台演示' && res.demo ? { label: c, demo: res.demo } : c))); };
+
+  /** 知识类问题交给大模型（流式显示）；失败时回退到本地知识库 */
+  async function askLLM(text) {
+    el('#typing').classList.add('on');
+    const d = add('', 'bot', { llm: true });
+    let out = '';
+    try {
+      for await (const ch of B.LLM.stream([{ role: 'system', content: B.SYSTEM + '\n\n当前实验上下文：\n' + B.pack(ctx()) }, { role: 'user', content: text }])) {
+        out += ch;
+        d.innerHTML = '<div class="who">AI 助手 · 大模型</div>' + U.esc(out);
+        box().scrollTop = box().scrollHeight;
+      }
+      if (!out.trim()) throw new Error('接口没有返回文本');
+    } catch (err) {
+      d.remove();
+      const local = A.answer(text, ctx());       // 回退到本地知识库
+      show(Object.assign(local, { text: `（大模型接口不可用：${err.message}，已改用本地知识库）\n` + local.text }));
+    } finally { el('#typing').classList.remove('on'); }
+  }
+
+  /* ---------- 执行意图：命令 / 设参 / 任务切换 / 演示 ---------- */
+  const PNAME = { m: '哑铃质量', omega0: '电机预设角速度', friction: '轴承摩擦力矩', ringM: '落环质量', ringD: '落环偏距', person: '实验者' };
+  const UNIT = { m: ' kg', ringM: ' kg', friction: ' N·m', ringD: ' m', omega0: ' rad/s' };
+  function runDemo(spec) {
+    if (!spec) return show({ text: '想让我演示哪一部分？', chips: ['演示收臂实验', '演示落环实验', '演示摩擦探究'] });
+    if (S.demo) return show({ text: '我正在演示，稍等一下。' });
+    S.demo = App.Demo.make(B.demoSteps(spec, ctx()));
+    show({ text: `好的，我来演示${{ arm: '收臂', ring: '落环', friction: '摩擦探究' }[spec.kind]}，大约需要 ${spec.kind === 'friction' ? 45 : 20} 秒。你随时可以拖动滑块打断。`, chips: [] });
+  }
+  function exec(res, text) {
+    const s = S.sim;
+    if (res.intent === 'task') { App.setTask(res.task); return; }        // 切换后的任务说明由 Hooks.task 输出
+    if (res.intent === 'demo') return runDemo(B.demoSpec(text, ctx()));
+    if (res.intent === 'set') {
+      if (res.k === 'r') {
+        P.setArm(s, res.v);
+        return show({ text: s.mode === 'drive' ? '电机驱动期间臂长是锁定的，等离合器分离后再移动哑铃。' : `好的，正在把哑铃移到 r = ${res.v.toFixed(2)} m。等读数稳定后再记录。` });
+      }
+      const v = res.mul ? Math.min(5, Math.round(s.p.m * res.mul * 2) / 2) : res.v;
+      if (!P.setParam(s, res.k, v)) return show({ text: `${PNAME[res.k]}只能在转台静止、圆环未释放时修改。先点「制动」停下，再点「复位」。` });
+      let t = `已把${PNAME[res.k]}设为 ${v}${UNIT[res.k] || ''}。`;
+      if (res.k === 'person' && !v) t += '\n实验者下台后哑铃也随之拿走（质量记为 0），固有转动惯量 I₀ 只剩转台的 0.70 kg·m²。';
+      if (res.k === 'person' && v && !s.p.m) t += '\n注意：当前哑铃质量是 0，需要的话让我"把质量设为 2 kg"。';
+      return show({ text: t });
+    }
+    if (res.cmd === 'start') {
+      if (s.mode === 'drive') return show({ text: '电机已经在驱动了。' });
+      if (s.ring.st === 'falling' || s.ring.st === 'slipping') return show({ text: '圆环还在下落或打滑，等它稳定后再启动。' });
+      App.start();
+      return show({ text: s.mode === 'drive' ? '好的，电机启动。离合器分离后转台进入自由旋转，我会提醒你。' : '圆环还在台上，我会先制动、复位，再重新启动。' });
+    }
+    if (res.cmd === 'record') { App.record('user'); return; }           // 记录后的点评由 Hooks.record 输出
+    if (res.cmd === 'drop') return show({ text: P.dropRing(s) ? '圆环已释放，正在下落。等它和台面同步、读数变绿后再记录。' : '现在不能落环：圆环需在托架上，且转台处于自由转动状态。' });
+    if (res.cmd === 'brake') {
+      if (s.omega <= 1e-6 && s.ring.st !== 'slipping') return show({ text: '转台本来就是静止的。' });
+      P.brake(s);
+      return show({ text: '正在制动。停下后点「复位」可以装回圆环。' });
+    }
+    if (res.cmd === 'reset') {
+      if (s.omega > 1e-6) return show({ text: '转台还在转，先制动再复位。' });
+      P.reset(s);
+      return show({ text: '已复位：转台静止，圆环装回托架。' });
+    }
+    if (res.cmd === 'clear') {
+      const n = S.rows.filter(r => r.task === S.task).length;
+      S.rows = S.rows.filter(r => r.task !== S.task);
+      UI.rowsChanged(S.task);
+      return show({ text: n ? `已清空「${UI.TASK[S.task]}」的 ${n} 条数据。` : '当前任务本来就没有数据。' });
+    }
+    if (res.cmd === 'report') { UI.genReport(); return show({ text: '评估报告已生成，在「评估」页查看。' }); }
+    if (res.cmd === 'analyze') {
+      const keys = UI.CARDS[S.task].map(c => c[0]).filter(k => !S.se.analysis[k]);
+      if (!keys.length) return show({ text: `「${UI.TASK[S.task]}」的分析都已经做过了，结果在「数据图表」页。` });
+      return show({ text: keys.map(k => UI.analyze(k, true).text).join('\n\n') });
+    }
+  }
+  function send(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return;
+    el('#chatIn').value = '';
+    add(text, 'user');
+    setChips([]);
+    const res = A.answer(text, ctx());
+    if (['cmd', 'set', 'task', 'demo'].includes(res.intent)) return exec(res, text);
+    if (res.llm && B.LLM.ok()) return askLLM(text);
+    show(res);
+  }
+
+  /* ---------- 与主循环联动：Hooks 的真正实现 ---------- */
+  function once(key) { if (!key || S.se.seen[key]) return false; S.se.seen[key] = true; UI.save(); return true; }
+  function coach(type, e) {                      // 主动提示：受"AI 主动提示"开关控制，每种只出现一次
+    if (!S.set.proactive) return;
+    const m = A.react(type, e, ctx());
+    if (m && once(m.key)) add(m.text, 'bot');
+  }
+  Object.assign(Hooks, {
+    ctx,
+    say: text => add(text, 'bot'),
+    event(e) {
+      if (e.type === 'drive' && !S.se.launched) { S.se.launched = true; S.se.predDoneAtLaunch = Assess.PRED.every(q => S.se.pred[q.id] != null); }
+      if (e.type === 'drop' && e.omega < 0.05) S.se.notes.push({ type: 'dropStill' });      // 转台静止时落环
+      if (e.type === 'param' && e.k === 'friction') coach('friction', e);
+      else if (e.type === 'release' || e.type === 'arm-end' || e.type === 'couple') coach(e.type, e);
+      UI.refreshHint();
+    },
+    record(row) {
+      if (row.actor === 'ai') { UI.renderData(); UI.save(); return; }     // AI 记录的点只展示，不影响学生的分析
+      UI.rowsChanged(row.task);
+      coach('record', row);
+    },
+    task() { UI.renderData(); UI.renderTasks(); UI.refreshHint(); UI.save(); coach('task', {}); },
+    tab(tab) { if (tab === 'tasks') UI.refreshHint(); else if (tab === 'data') UI.redraw(); },
+  });
+
+  /* ---------- 语音提问（浏览器自带语音识别，可用时才显示按钮） ---------- */
+  function voice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    const btn = el('#btnVoice');
+    btn.hidden = false;
+    let rec = null;
+    U.on(btn, 'click', () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = 'zh-CN'; rec.interimResults = false;
+      rec.onresult = ev => send(ev.results[0][0].transcript);
+      rec.onend = () => { rec = null; btn.style.background = ''; };
+      rec.onerror = () => U.toast('没有听清，再试一次', 'warn');
+      btn.style.background = 'var(--warn-soft)';
+      rec.start();
+    });
+  }
+
+  function init() {
+    U.on(el('#btnSend'), 'click', () => send(el('#chatIn').value));
+    U.on(el('#chatIn'), 'keydown', e => { if (e.key === 'Enter' && !e.isComposing) send(e.target.value); });
+    U.on(el('#chips'), 'click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const c = chips[+b.dataset.i];
+      if (c && c.demo) runDemo(c.demo); else if (typeof c === 'string') send(c);
+    });
+    voice();
+    add('你好！我是这个实验的 AI 助手，能读到实验台的实时状态和你记录的数据。\n可以问我概念问题（"角动量守恒的条件"），让我替你操作（"启动""记录""落环"），或者让我做对照实验（"如果哑铃质量加倍会怎样"）。', 'bot');
+    setChips(A.HELP);
+  }
+  return { init, send };
+})();
+</script>
+
+<script id="mod-signal">
+/* ========== 陀螺仪信号处理（纯计算） ==========
+ * 手机陀螺仪给出的是"手机自身坐标系"里的角速度矢量。转椅绕竖直轴转动，
+ * 所以只取角速度在竖直方向上的投影；竖直方向由重力加速度在手机坐标系里的方向给出，
+ * 这样手机怎么握（平放、竖抱在胸前）都能测到同一个绕竖直轴的 ω。
+ */
+const Signal = (() => {
+  const D2R = Math.PI / 180;
+  /** 角速度矢量在竖直方向的投影（rad/s，带符号）。rr：{alpha, beta, gamma}（°/s）；g：含重力的加速度（m/s²） */
+  function verticalRate(rr, g) {
+    const gl = Math.hypot(g.x || 0, g.y || 0, g.z) || 9.81;
+    return (rr.alpha * g.z + rr.beta * (g.x || 0) + rr.gamma * (g.y || 0)) / gl * D2R;
+  }
+  /** 一阶低通滤波：tau 为时间常数（s），dt 为采样间隔（s） */
+  const lowpass = (prev, x, dt, tau = 0.25) => prev + (x - prev) * Math.min(1, dt / (dt + tau));
+
+  /** 按手臂状态把记录 [[t, ω, arm], …] 切成若干段，统计每段的平均角速度；I(arm) 给出该手臂状态下的转动惯量。
+   *  每段前后各去掉至多 0.8 s：手臂伸缩的过渡期里 ω 和 I 都在变，不能用来估计 L。 */
+  function segments(data, I) {
+    const out = [];
+    let cur = null;
+    for (const d of data) {
+      const tucked = d[2] >= 0.5;
+      if (!cur || cur.tucked !== tucked) { cur = { tucked, pts: [] }; out.push(cur); }
+      cur.pts.push(d);
+    }
+    return out.filter(s => s.pts[s.pts.length - 1][0] - s.pts[0][0] >= 1).map(s => {
+      const t0 = s.pts[0][0], t1 = s.pts[s.pts.length - 1][0], trim = Math.min(0.8, (t1 - t0) / 3);
+      const mid = s.pts.filter(d => d[0] >= t0 + trim && d[0] <= t1 - trim);
+      const w = U.mean(mid.map(d => d[1])), I0 = I(U.mean(mid.map(d => d[2])));
+      return { tucked: s.tucked, t0, t1, w, I: I0, L: I0 * w };
+    });
+  }
+  /** 手臂"收拢"的时间区间，用于给曲线上色 */
+  function marks(data) {
+    const out = [];
+    let start = null;
+    data.forEach((d, i) => {
+      const tucked = d[2] >= 0.5;
+      if (tucked && start == null) start = d[0];
+      if ((!tucked || i === data.length - 1) && start != null) { out.push({ a: start, b: d[0] }); start = null; }
+    });
+    return out;
+  }
+  return { verticalRate, lowpass, segments, marks };
+})();
+</script>
+
+<script id="mod-gyro">
+/* ========== 手机陀螺仪：真实传感器实验（传感器在环） ==========
+ * 人坐在转椅上把手机抱在胸前，转椅绕竖直轴转动。陀螺仪测到的角速度矢量投影到"竖直方向"
+ * （由重力加速度的方向给出），所以手机怎么握都能得到绕竖直轴的角速度 ω——这是实测数据，不是仿真。
+ * 手臂的伸缩由"按住 = 收臂"告诉程序；转动惯量 I 用人体模型估算，所以 L = Iω 是估计值，
+ * 转椅轴承的摩擦会使它缓慢减小。记录可以导出，之后在教室里用电脑导入回放。
+ */
+const Gyro = (() => {
+  const el = App.el, put = App.put, f = AI.f;
+  const st = { on: false, rec: false, w: 0, bias: 0, zero: false, zs: 0, zn: 0, arm: 0, hold: false, t0: 0, data: [], timer: 0, hz: 0, lastE: 0 };
+
+  /** 人体模型（kg·m²）：躯干 I ≈ 0.006M；两条手臂各约 0.05M、质心在半径 r 处；哑铃握在手上（约 1.3r 处） */
+  function inertia(arm) {
+    const M = +el('#gM').value || 65, md = +el('#gD').value || 0, r1 = +el('#gR1').value || 0.4, r2 = +el('#gR2').value || 0.12;
+    const r = r1 + (r2 - r1) * arm;                 // arm：0 伸臂 → 1 收臂
+    return 0.006 * M + 2 * 0.05 * M * r * r + 2 * md * (1.3 * r) ** 2;
+  }
+
+  /** devicemotion 回调：把角速度矢量投影到竖直方向（rad/s） */
+  function onMotion(e) {
+    const rr = e.rotationRate, g = e.accelerationIncludingGravity;
+    if (!rr || rr.alpha == null || !g || g.z == null) return;
+    const now = performance.now(), dt = st.lastE ? Math.min(0.2, (now - st.lastE) / 1000) : 0.02;
+    const raw = Signal.verticalRate(rr, g);
+    st.n++;
+    if (st.lastE) st.hz = st.hz * 0.9 + (1 / Math.max(0.001, (now - st.lastE) / 1000)) * 0.1;
+    st.lastE = now;
+    if (st.zero) { st.zs += raw; st.zn++; return; }
+    st.w = Signal.lowpass(st.w, Math.abs(raw - st.bias), dt);   // 只关心大小：不同手机对正方向的约定并不一致
+    if (st.rec) st.data.push([+((now - st.t0) / 1000).toFixed(3), +st.w.toFixed(3), +st.arm.toFixed(2)]);
+  }
+
+  async function permit() {
+    if (!window.DeviceMotionEvent) return U.toast('这个浏览器不支持运动传感器', 'bad');
+    try {
+      if (typeof DeviceMotionEvent.requestPermission === 'function' && (await DeviceMotionEvent.requestPermission()) !== 'granted') return U.toast('没有获得传感器权限', 'warn');
+    } catch (err) { return U.toast('授权失败：请通过 HTTPS 访问后再点这个按钮', 'bad'); }
+    if (!st.on) { window.addEventListener('devicemotion', onMotion, { passive: true }); st.on = true; }
+    if (!st.timer) st.timer = setInterval(tick, 100);
+    note();
+    U.toast('传感器已连接。保持手机静止约 2 秒，然后点「校零」', 'ok');
+  }
+  function zero() {                                 // 静止时取平均作为零点偏置
+    if (!st.on) return U.toast('请先授权传感器', 'warn');
+    st.zero = true; st.zs = 0; st.zn = 0;
+    U.toast('校零中：请保持静止…');
+    setTimeout(() => {
+      st.zero = false;
+      st.bias = st.zn ? st.zs / st.zn : 0;
+      U.toast(st.zn > 5 ? `校零完成（${st.zn} 个样本，零点偏置 ${(st.bias * 180 / Math.PI).toFixed(1)} °/s）` : '校零失败：没有收到传感器数据', st.zn > 5 ? 'ok' : 'bad');
+    }, 2000);
+  }
+  function toggleRec() {
+    if (!st.on) return U.toast('请先授权传感器', 'warn');
+    st.rec = !st.rec;
+    if (st.rec) { st.data = []; st.t0 = performance.now(); put('#btnGyroStart', '■ 停止记录', 'text'); }
+    else { put('#btnGyroStart', '③ 开始记录', 'text'); st.hold = false; stats(); }
+    el('#btnGyroArm').disabled = !st.rec;
+    if (!st.rec) put('#gState', '', 'text');
+  }
+  function tick() {                                 // 10 Hz 刷新读数与曲线
+    st.arm += ((st.hold ? 1 : 0) - st.arm) * 0.2;
+    put('#gOmega', st.on ? f(st.w, 2) : '—', 'text');
+    put('#gArm', st.arm > 0.5 ? '收臂' : '伸臂', 'text');
+    put('#gL', st.on ? f(inertia(st.arm) * st.w, 2) : '—', 'text');
+    if (st.rec) { put('#gState', `记录中 ${((performance.now() - st.t0) / 1000).toFixed(1)} s · 约 ${Math.round(st.hz)} Hz`, 'text'); draw(); }
+  }
+
+  function draw() {
+    Chart.line(el('#cvGyro'), [{ pts: st.data.map(d => [d[0], d[1]]), color: '#0d9488' }], { marks: Signal.marks(st.data).map(m => Object.assign(m, { color: 'rgba(79,70,229,.16)' })), height: 220 });
+  }
+  function stats() {
+    const box = el('#gyroStats');
+    if (st.data.length < 20) { box.innerHTML = '<p class="note">记录太短，至少转 5 秒再停止。</p>'; return; }
+    const seg = Signal.segments(st.data, inertia);
+    if (seg.length < 2) { box.innerHTML = '<p class="note">至少完成一次"伸臂 → 收臂"（按住按钮 2 秒以上）的切换，才能比较前后的角速度。</p>'; return; }
+    const rows = seg.map((s, i) => `<tr><td>${i + 1}</td><td>${s.tucked ? '收臂' : '伸臂'}</td><td>${f(s.t0, 1)} – ${f(s.t1, 1)}</td><td>${f(s.w, 3)}</td><td>${f(s.I, 3)}</td><td>${f(s.L, 3)}</td></tr>`).join('');
+    let cmp = '';
+    for (let i = 1; i < seg.length; i++) {
+      const a = seg[i - 1], b = seg[i], ext = a.tucked ? b : a, tuck = a.tucked ? a : b;
+      if (a.tucked === b.tucked) continue;
+      cmp += `<p>${a.tucked ? '伸臂' : '收臂'}→${b.tucked ? '收臂' : '伸臂'}：ω 由 ${f(a.w, 3)} 变为 ${f(b.w, 3)} rad/s（×${f(b.w / a.w, 2)}）；按人体模型，${a.tucked ? '收臂→伸臂应减慢到' : '收臂应加快到'}原来的 ${f(ext.I / tuck.I, 2)} 倍。</p>`;
+    }
+    const meanL = k => U.mean(seg.filter(s => s.tucked === k).map(s => s.L));
+    box.innerHTML = `<div class="twrap"><table class="tbl-mini"><thead><tr><th>段</th><th>手臂</th><th>t (s)</th><th>ω 均值 (rad/s)</th><th>I 模型 (kg·m²)</th><th>L 估算 (kg·m²/s)</th></tr></thead><tbody>${rows}</tbody></table></div>` + cmp +
+      `<p>L 的估算值：伸臂段平均 ${f(meanL(false), 3)}，收臂段平均 ${f(meanL(true), 3)} kg·m²/s。转椅轴承的摩擦会让 L 随时间减小，所以应当比较相邻的两段。</p>`;
+  }
+
+  function note() {
+    put('#gyroNote', '说明：ω 来自手机陀螺仪的实测；L 是用人体模型估算的转动惯量乘以 ω 得到的估计值，转椅轴承摩擦会使 L 逐渐减小。' +
+      (window.isSecureContext ? '' : ' ⚠ 当前页面不是 HTTPS，浏览器不会提供传感器数据。') +
+      (!window.DeviceMotionEvent ? ' ⚠ 这个浏览器不支持运动传感器。' : st.on ? ` 传感器已连接（约 ${Math.round(st.hz)} Hz）。` : ''), 'text');
+  }
+  function exportRec() {
+    if (st.data.length < 2) return U.toast('还没有可导出的记录', 'warn');
+    U.download('陀螺仪实测记录.json', JSON.stringify({ app: 'SpinLab-gyro', savedAt: new Date().toISOString(), bias: st.bias,
+      model: { M: +el('#gM').value, dumbbell: +el('#gD').value, rOut: +el('#gR1').value, rIn: +el('#gR2').value }, data: st.data }), 'application/json');
+  }
+  function importRec(file) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        if (d.app !== 'SpinLab-gyro' || !Array.isArray(d.data) || d.data.length > 20000 || !d.data.every(x => Array.isArray(x) && x.length === 3 && x.every(Number.isFinite))) throw new Error('bad');
+        for (const [id, k] of [['#gM', 'M'], ['#gD', 'dumbbell'], ['#gR1', 'rOut'], ['#gR2', 'rIn']]) el(id).value = d.model[k];
+        st.data = d.data; st.rec = false; st.on = false;
+        put('#btnGyroStart', '③ 开始记录', 'text'); put('#gState', `已导入 ${d.data.length} 个采样点（${d.savedAt || ''} 录制）`, 'text');
+        el('#cvGyro').scrollIntoView({ block: 'nearest' });
+        draw(); stats(); note();
+        U.toast(`已导入 ${d.data.length} 个采样点`, 'ok');
+      } catch (err) { U.toast('导入失败：不是本实验导出的陀螺仪记录', 'bad'); }
+    };
+    fr.readAsText(file);
+  }
+
+  function bind() {
+    U.on(el('#btnGyroPerm'), 'click', permit);
+    U.on(el('#btnGyroZero'), 'click', zero);
+    U.on(el('#btnGyroStart'), 'click', toggleRec);
+    const b = el('#btnGyroArm');                    // 按住 = 收臂
+    U.on(b, 'pointerdown', e => { e.preventDefault(); if (st.rec) st.hold = true; });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) U.on(b, ev, () => { st.hold = false; });
+    U.on(b, 'contextmenu', e => e.preventDefault());
+    U.on(el('#btnGyroExport'), 'click', exportRec);
+    U.on(el('#btnGyroImport'), 'click', () => el('#fileGyro').click());
+    U.on(el('#fileGyro'), 'change', e => { if (e.target.files[0]) importRec(e.target.files[0]); e.target.value = ''; });
+    U.on(el('#btnGyroClear'), 'click', () => { st.data = []; el('#gyroStats').innerHTML = ''; draw(); put('#gState', '', 'text'); });
+    note();
+  }
+  function init() { bind(); Chart.line(el('#cvGyro'), [], { height: 220 }); }
+  return { init };
+})();
+</script>
+
+<script>
+/* ---------- 启动：先恢复会话并渲染各面板，再显示欢迎语 ---------- */
+UI.init();
+Chat.init();
+Gyro.init();
+</script>
+</body>
+</html>
